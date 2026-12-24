@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Три направления посылки</title>
+<meta name="claude:search" content="Сравнение трёх дизайн-направлений страницы посылки онлайн-судьи Tarazy: Прибор, Протокол и Пульт. Скриншоты в светлой и тёмной теме, на десктопе и телефоне, ссылки на живые прототипы с анимацией проверки, сильные и слабые стороны и рекомендация.">
+<link rel="stylesheet" href="shared/fonts.css">
+<link rel="stylesheet" href="shared/tokens.css">
+<style>
+body{font:17px/1.6 "Golos Text",system-ui,sans-serif}
+.w{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+header .w:first-child{padding-top:48px;padding-bottom:8px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px;align-items:end}
+h1{font-size:46px;line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;font-weight:650}
+.task{margin:0;color:var(--ink-2);max-width:56ch}
+.rec{border-left:3px solid var(--brass);padding:4px 0 4px 20px}
+.rec p{margin:0}.rec p+p{margin-top:10px;color:var(--ink-2);font-size:15px}
+.rec b{font-weight:600}
+header .jw{display:block;padding-top:0;padding-bottom:8px}
+nav.jump{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+nav.jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:3px;color:var(--ink);text-decoration:none;background:var(--bg)}
+nav.jump a:hover{border-color:var(--ink-2)}
+section.d{padding:56px 0;border-bottom:1px solid var(--line)}
+.dh{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.dh h2{font-size:34px;line-height:1.1;margin:0;letter-spacing:-.015em;font-weight:650}
+.dh .tag{font-size:14px;color:var(--ink-2)}
+.dh .live{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:3px;background:var(--ink);color:var(--surface);text-decoration:none;font-size:15px}
+.idea{margin:0 0 24px;max-width:70ch}
+.shots{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);gap:16px;align-items:start}
+.shots a{display:block;border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--surface)}
+.shots img{display:block;width:100%;height:auto}
+.side{display:grid;gap:16px}
+.thumbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.cap{font-size:13px;color:var(--ink-2);margin:6px 0 0}
+.pc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-top:32px}
+.pc h3{font-size:17px;margin:0 0 8px;font-weight:600}
+.pc ul{margin:0;padding-left:1.1em}.pc li+li{margin-top:6px}
+.pc .minus li::marker{content:"– "}
+.pc .plus li::marker{content:"+ "}
+footer .w{padding-top:40px;padding-bottom:64px;font-size:15px;color:var(--ink-2);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+footer h3{font-size:16px;color:var(--ink);margin:0 0 8px}
+footer p{margin:0 0 8px}
+code{font-family:"Roboto Mono",monospace;font-size:.9em}
+@media(max-width:900px){
+  header .w:first-child{grid-template-columns:1fr;gap:28px;padding-top:32px}
+  h1{font-size:34px}
+  .shots{grid-template-columns:1fr}
+  .side{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc,footer .w{grid-template-columns:1fr;gap:24px}
+  .dh .live{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <div>
+    <h1>Страница посылки: три направления</h1>
+    <p class="task">За первые пять секунд студент должен понять: прошло ли решение, а если нет — на каком тесте и почему, и где оно начало замедляться. Все три варианта показывают одну и ту же вымышленную посылку с вердиктом TLE на 34-м тесте из 40.</p>
+  </div>
+  <div class="rec">
+    <p><b>Рекомендую A «Прибор»</b> и взять из других два элемента: вывод одной фразой из B и колонки wall-time и доли лимита из C.</p>
+    <p>A прямо следует идее брифа: шкала здесь главный элемент, она сама показывает, где решение начало замедляться. Выберите одно направление, и я соберу токены и компоненты.</p>
+  </div>
+</div>
+<div class="w jw"><nav class="jump" aria-label="Направления"><a href="#a">A. Прибор</a><a href="#b">B. Протокол</a><a href="#c">C. Пульт</a></nav><p class="demo-note" style="margin:12px 0 24px">Прототипы статичные: «проверка» проигрывается по сценарию в браузере, сервера нет. Пользователь, задача и посылка вымышлены.</p></div>
+</header>
+
+<main class="w" id="list"></main>
+
+<footer><div class="w">
+  <div>
+    <h3>Шрифты</h3>
+    <p>Во всех парах проверены казахские буквы ә ғ қ ң ө ұ ү һ і и табличные цифры. Файлы лежат локально, лицензия SIL OFL 1.1 без зарезервированных имён.</p>
+    <p>Отклонены из-за нехватки казахских букв: JetBrains Mono (нет 12 букв), Manrope, Space Grotesk, Martian Mono. Отклонены из-за Reserved Font Name, который запрещает менять файл (а уменьшить его до нужных букв — это изменение): IBM Plex, Source Code Pro, PT Mono.</p>
+  </div>
+  <div>
+    <h3>Что одинаково во всех трёх</h3>
+    <p>Палитра из брифа: латунь только на рисках и делениях, у каждого вердикта свой цвет и код рядом. Тёмная тема — отдельная палитра. Вердикт объявляется скринридеру, анимация отключается при <code>prefers-reduced-motion</code>.</p>
+    <p>Шкала одна и та же: высота риски — доля лимита CPU-времени. TLE выходит за пунктир лимита и закрыт «крышкой», непроверенные тесты — точки.</p>
+  </div>
+</div></footer>
+
+<script>
+{
+  const D = [
+    { id: "a", dir: "a-instrument", name: "A. Прибор", tag: "Geologica + Geist Mono · средняя плотность",
+      idea: "Шкала с делениями занимает главное место, как показания прибора. Слева крупное показание: код вердикта, во время проверки — номер текущего теста. Ниже ряд из четырёх величин, затем таблица тестов и код.",
+      plus: ["Шкала сразу показывает, где начался рост времени: с 28-го теста риски выше середины.", "Ясная иерархия: вердикт, шкала, четыре числа, подробности.", "Подходит для всех трёх мест шкалы из брифа (страница, строка истории, миниатюра в таблице контеста): меняется только масштаб."],
+      minus: ["На телефоне первый экран целиком уходит под вердикт и шкалу, код далеко внизу.", "Новичку «TLE» без расшифровки ничего не скажет: нужна фраза-вывод, как в B.", "Четыре числа частично повторяют таблицу."] },
+    { id: "b", dir: "b-protocol", name: "B. Протокол", tag: "Golos Text + Roboto Mono · низкая плотность",
+      idea: "Посылка как документ. Вердикт — заголовок-фраза, ниже абзац с выводами, собранными из данных. Шкала — иллюстрация к тексту, подробный протокол разбит на примеры и основные тесты, подробности на полях.",
+      plus: ["Самый понятный для новичка: «Решение превысило лимит времени на 34-м тесте» читается без знания кодов.", "Абзац-вывод сам находит закономерность: с какого теста время больше половины лимита.", "Спокойная типографика, хорошо читается долго, хорошо печатается."],
+      minus: ["Медленно для опытного: до таблицы и кода нужно листать.", "Шкала — второстепенный элемент, а не главный, как требует бриф.", "Плохо масштабируется в строку истории: композиция держится на тексте."] },
+    { id: "c", dir: "c-workbench", name: "C. Пульт", tag: "Inter Tight + Fira Code · высокая плотность",
+      idea: "Рабочее место: код слева, судья справа. Компактная шкала над плотным журналом всех 40 тестов с CPU, wall-time, памятью и долей лимита. Кнопки отправки и запуска на своём вводе всегда под рукой.",
+      plus: ["Быстрее всего для цикла «исправил — отправил — посмотрел» во время контеста.", "Видно всё сразу, без прокрутки на 1440: код, вердикт, 23 строки журнала.", "Wall-time рядом с CPU помогает понять TLE из-за ожидания."],
+      minus: ["Шкала маленькая, вердикт меньше бросается в глаза: страница выглядит как IDE, а не как продукт со своим лицом.", "Плотность 13 px тяжела на телефоне: там это просто длинная таблица.", "Ближе всего к «стандартному виду инструмента», от которого предостерегает бриф."] },
+  ];
+  const img = (f, alt) => `<a href="screens/${f}"><img src="screens/${f}" alt="${alt}" loading="lazy"></a>`;
+  document.getElementById("list").innerHTML = D.map((d) => `
+    <section class="d" id="${d.id}" aria-labelledby="h-${d.id}">
+      <div class="dh"><h2 id="h-${d.id}">${d.name}</h2><span class="tag">${d.tag}</span><a class="live" href="${d.dir}/index.html">Открыть живую версию</a></div>
+      <p class="idea">${d.idea}</p>
+      <div class="shots">
+        <div>${img(d.dir + "_1440_light_done.png", d.name + ", 1440 px, светлая тема, итог")}<p class="cap">1440 px, светлая тема, итог проверки</p>
+          <div class="thumbs">
+            <div>${img(d.dir + "_1440_light_running.png", d.name + ", идёт проверка")}<p class="cap">Идёт проверка, тест 21</p></div>
+            <div>${img(d.dir + "_1440_dark_done.png", d.name + ", тёмная тема")}<p class="cap">Тёмная тема</p></div>
+          </div>
+        </div>
+        <div class="side">
+          <div>${img(d.dir + "_390_light_done.png", d.name + ", телефон, итог")}<p class="cap">390 px, итог</p></div>
+          <div>${img(d.dir + "_390_dark_running.png", d.name + ", телефон, тёмная тема, проверка")}<p class="cap">390 px, тёмная, проверка</p></div>
+        </div>
+      </div>
+      <div class="pc">
+        <div class="plus"><h3>Сильные стороны</h3><ul>${d.plus.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+        <div class="minus"><h3>Слабые стороны</h3><ul>${d.minus.map((x) => `<li>${x}</li>`).join("")}</ul></div>
+      </div>
+    </section>`).join("");
+}
+</script>
+</body>
+</html>
