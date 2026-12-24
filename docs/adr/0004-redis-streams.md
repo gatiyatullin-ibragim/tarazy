@@ -1,6 +1,6 @@
 # ADR-0004: Redis Streams instead of RabbitMQ or Kafka
 
-- Status: proposed
+- Status: accepted (owner approved phase 0 on 2026-12-24)
 - Date: 2026-12-24
 
 ## Context
@@ -23,8 +23,9 @@ Priorities via weighted polling in the worker (no native priority). Persistence:
 Redis is **not** the source of truth: if Redis loses data, every non-final attempt in PostgreSQL can be re-enqueued
 from the outbox (`published_at` reset) by an idempotent recovery command.
 
-The server is Valkey or Redis depending on the decision in [PLAN.md](../PLAN.md#decisions-needed); both speak the
-same Streams protocol and the code does not depend on which.
+The server is **Valkey 9.2** (BSD-3-Clause), chosen over Redis 8 (AGPL-3.0 tri-licence) by the owner on 2026-12-24
+(PLAN.md D3). Both speak the same Streams protocol; the code and the docs say "Redis Streams" for the protocol and
+do not depend on which server runs it.
 
 ## Price
 - Priorities and starvation protection are our code, not the broker's.

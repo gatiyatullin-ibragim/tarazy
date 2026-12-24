@@ -1,6 +1,6 @@
 # ADR-0006: At-least-once delivery, exactly-once effect, fencing
 
-- Status: proposed
+- Status: accepted (owner approved phase 0 on 2026-12-24)
 - Date: 2026-12-24
 
 ## Context
