@@ -16,5 +16,6 @@ which the decision should be revisited. Status values: `proposed` (phase 0 draft
 | [0009](0009-no-laravel-rust.md) | Not using Laravel Rust | accepted |
 | [0010](0010-object-storage.md) | Object storage for test files | accepted |
 | [0011](0011-runtime-versions.md) | Runtime versions and the upgrade rule | accepted |
+| [0012](0012-design-direction.md) | Interface direction "Прибор" | accepted |
 
 Template: [0000-template.md](0000-template.md).

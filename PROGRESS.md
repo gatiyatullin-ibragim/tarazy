@@ -15,7 +15,7 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
 - Private GitHub repository `tarazy` created; settings, topics, 16 labels, 11 milestones and the `main` ruleset
   applied by `scripts/github-setup.sh` (idempotent, re-run checked). From now on every change goes through a PR.
 
-### Phase 1 (2026-12-24): waiting for the owner's choice
+### Phase 1 (2026-12-24): done, owner chose A with borrowings from B and C (ADR-0012)
 - Three directions of the submission page in `docs/design/phase-1/`: A Прибор, B Протокол, C Пульт.
   Static prototypes with a scripted "live" run (`shared/sim.js`), the test scale as SVG, light and dark themes.
 - Fonts checked for Kazakh letters and licences: kept Geologica, Golos Text, Inter Tight, Geist Mono, Roboto Mono,
@@ -24,8 +24,8 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
 - Screenshots in `docs/design/phase-1/screens/` taken with Playwright 1.66.1 in Docker.
 - Recommendation: A, with B's one-sentence summary and C's wall-time and limit-share columns.
 
-### Next
-- Owner chooses a direction. Then: tokens and components, screens in brief §10.7 order, 4 widths × 2 themes each.
+### Next: phase 2 (skeleton)
+- Compose stack, CI, sign-up/login/2FA, roles, design tokens of direction A, contract fixtures.
 
 ### Open questions
 - Whether a rented x86_64 VM will be available for phase 8 measurements (asked in phase 8).
