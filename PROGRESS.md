@@ -10,7 +10,8 @@
   controller, which a non-root cgroup can do only while it has no processes. The runner must use the same layout.
 - Architecture drafts: C4 overview, submission flow with states, data model with invariants, failure modes.
 - ADR drafts 0001–0011, STRIDE threat model, contract schema drafts for job and result.
-- Private GitHub repository `tarazy` created; labels and milestones set up by `scripts/github-setup.sh`.
+- Private GitHub repository `tarazy` created; settings, topics, 16 labels, 11 milestones and the `main` ruleset
+  applied by `scripts/github-setup.sh` (idempotent, re-run checked). From now on every change goes through a PR.
 
 ### Next
 - Owner answers decisions D1–D7 in `docs/PLAN.md` and approves (or corrects) the plan.
