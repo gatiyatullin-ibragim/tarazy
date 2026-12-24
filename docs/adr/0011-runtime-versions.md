@@ -1,0 +1,39 @@
+# ADR-0011: Runtime versions and the upgrade rule
+
+- Status: proposed (two choices need the owner, see PLAN.md)
+- Date: 2026-12-24
+
+## Context
+The brief says: use current stable versions, verified in official sources, pinned in lock files. Two runtimes
+released a new major in the last six weeks, which changes the risk calculation.
+
+Checked on 2026-12-24 against php.net, static.rust-lang.org, nodejs.org, Packagist, npm, crates.io and Docker Hub:
+
+| Component | Latest stable | Note |
+|---|---|---|
+| PHP | 8.6.1 (17 Dec 2026); 8.5.14 on the previous branch | 8.6.0 GA was 19 Nov 2026 |
+| Laravel | 13.49.0 (22 Dec 2026), requires PHP ^8.3 | bug fixes to Q3 2027, security fixes to Q1 2028 |
+| PostgreSQL | 19.0 (Nov 2026); 18.7 on the previous major | |
+| Rust | 1.100.1 | |
+| Node.js LTS | 26.15.1 | |
+| Redis / Valkey | Redis 8.12.2 (AGPL-3.0 tri-licence) / Valkey 9.2.2 (BSD-3) | |
+| Caddy | 2.11.9 | |
+| Grafana / Prometheus / Loki | 13.4.1 / 3.17.0 / 3.6.24 | Tempo and the OTel Collector are pinned in phase 8 |
+| k6 | 1.8.3 | |
+| Front end | React 19.3.1, TypeScript 7.1.2, Tailwind 4.3.5, Vite 8.4.6, @inertiajs/react 3.12.0, CodeMirror 6 | |
+| Rust crates | tokio 1.55, axum 0.8.9, redis 1.8.5, aws-sdk-s3 1.167 | pinned via `Cargo.lock` |
+
+## Decision (proposed)
+- **PHP 8.6** (current stable). Fallback to 8.5 if a required extension (`redis`, `pcov`) has no 8.6 build in phase 2;
+  the fallback is recorded here if used.
+- **PostgreSQL 18.7**, not 19.0: a `.0` major has the least field exposure, and a later major upgrade is a planned
+  `pg_upgrade`, which the restore drill rehearses anyway. Move to 19 at 19.2 or after phase 8, whichever is later.
+- Container images are pinned by digest; Composer, npm and Cargo lock files are committed; the Rust toolchain is
+  pinned in `rust-toolchain.toml`. Dependabot proposes updates in grouped weekly PRs.
+
+## Price
+- PHP 8.6 is five weeks old; we may hit extension or tool gaps first.
+- Staying on PostgreSQL 18 means one major upgrade during the project's life.
+
+## Revisit when
+A pinned version leaves security support, or Dependabot shows a major update whose release has had two patch releases.

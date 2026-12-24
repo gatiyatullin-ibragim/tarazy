@@ -1,0 +1,24 @@
+# Lima VM for sandbox development on macOS (Lima >= 2.0).
+#   brew install lima
+#   limactl start --name=tarazy scripts/doctor/lima.yaml
+#   make doctor          # detects the VM and runs the Linux checks inside it
+# Debian 13 ships kernel 6.12 with cgroups v2 and unprivileged user namespaces enabled.
+minimumLimaVersion: 2.0.0
+base:
+- template:_images/debian-13
+- template:_default/mounts
+vmType: vz
+cpus: 4
+memory: 6GiB
+disk: 30GiB
+provision:
+- mode: system
+  script: |
+    #!/bin/bash
+    set -eux
+    apt-get update
+    apt-get install -y --no-install-recommends build-essential g++ python3 util-linux curl ca-certificates
+    # The judge owns a delegated cgroup subtree; see scripts/doctor/README.md.
+    mkdir -p /etc/systemd/system/user@.service.d
+    printf '[Service]\nDelegate=cpu cpuset io memory pids\n' > /etc/systemd/system/user@.service.d/delegate.conf
+    systemctl daemon-reload

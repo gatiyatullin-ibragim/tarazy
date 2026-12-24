@@ -1,0 +1,38 @@
+# secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+auth.json
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# PHP / Laravel (web/)
+/web/vendor/
+/web/node_modules/
+/web/public/build/
+/web/public/hot
+/web/storage/*.key
+/web/storage/logs/
+/web/bootstrap/cache/*.php
+/web/.phpunit.result.cache
+
+# Rust (judge/)
+/judge/target/
+
+# Node
+node_modules/
+
+# benchmarks: raw data is committed under bench/results/, scratch runs are not
+/bench/tmp/
+
+# test artifacts
+/playwright-report/
+/test-results/
+coverage/

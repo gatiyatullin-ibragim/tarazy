@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tarazy:contracts:v1:judge-result",
+  "title": "JudgeResult v1 (phase 0 draft)",
+  "description": "Final result, published by judge-worker to the results stream before it acknowledges the job. Applied by result-consumer at most once per (submission_id, attempt_no), and only if attempt_no is the submission's current attempt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "submission_id", "attempt_no", "status", "verdict", "tests", "worker_id", "finished_at"],
+  "properties": {
+    "schema": { "const": "tarazy.judge-result/1" },
+    "submission_id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "attempt_no": { "type": "integer", "minimum": 1 },
+    "status": { "enum": ["judged", "failed"] },
+    "verdict": { "enum": ["OK", "WA", "TLE", "MLE", "RE", "CE", "OLE", "SV", "IE"] },
+    "score": { "type": "number", "minimum": 0 },
+    "compile_log": { "type": "string", "maxLength": 16384, "description": "truncated compiler diagnostics, shown to the author only" },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ordinal", "verdict", "cpu_ms", "wall_ms", "memory_kib"],
+        "properties": {
+          "ordinal": { "type": "integer", "minimum": 1 },
+          "verdict": { "enum": ["OK", "WA", "TLE", "MLE", "RE", "OLE", "SV", "IE"] },
+          "cpu_ms": { "type": "integer", "minimum": 0 },
+          "wall_ms": { "type": "integer", "minimum": 0 },
+          "memory_kib": { "type": "integer", "minimum": 0 },
+          "exit_code": { "type": ["integer", "null"] },
+          "signal": { "type": ["integer", "null"] },
+          "reruns": { "type": "integer", "minimum": 0, "description": "near-limit reruns performed (section 6.4)" }
+        }
+      }
+    },
+    "internal_error": { "type": "string", "maxLength": 2048, "description": "for status=failed; never shown to participants" },
+    "worker_id": { "type": "string", "maxLength": 128 },
+    "finished_at": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    { "if": { "properties": { "status": { "const": "failed" } } }, "then": { "properties": { "verdict": { "const": "IE" } } } },
+    { "if": { "properties": { "status": { "const": "judged" } } }, "then": { "properties": { "verdict": { "not": { "const": "IE" } } } } }
+  ]
+}

@@ -1,0 +1,50 @@
+# CLAUDE.md
+
+Working notes for any Claude Code session on this repository. Read this, then `PROGRESS.md`, then the brief.
+
+- **Brief (the full specification):** [docs/product/brief.md](docs/product/brief.md). Russian. It wins over this file.
+- **Plan, ambiguities, risks, open decisions:** [docs/PLAN.md](docs/PLAN.md)
+- **State of work:** [PROGRESS.md](PROGRESS.md), updated at the end of every working session.
+
+## Rules that are easy to forget
+- Work phase by phase (brief §14). Stop and wait for the owner after phase 0, after the three design directions,
+  before making the repository public, and before every release.
+- Never invent numbers. Unmeasured is written "not measured". Missed targets are reported as missed.
+- No `TODO` in the main path, no empty `catch`, no skipped tests. Unfinished work goes to `docs/KNOWN_LIMITATIONS.md`.
+- Conventional Commits, real dates. From phase 1 on: short branches, PRs, squash merge.
+- Secrets never enter git, logs or chat. Only `.env.example` is committed.
+- Commit identity in this repo: the GitHub no-reply address (repo-local `git config user.email`), not a personal address.
+- Scope is brief §4. Anything else needs the owner's consent and goes to `docs/ROADMAP.md`.
+- Technical docs, code and identifiers in English. `README.ru.md` mirrors the README.
+
+## Commands
+| Command | What it does | Exists since |
+|---|---|---|
+| `make doctor` | checks kernel, cgroups v2, namespaces, seccomp; on macOS runs the checks in the Lima VM or a privileged Docker container | phase 0 |
+| `scripts/github-setup.sh` | idempotent GitHub settings: labels, milestones, repo options | phase 0 |
+
+## Layout (target; directories appear in the phase noted)
+| Path | Contents | Phase |
+|---|---|---|
+| `web/` | Laravel 13 app; modules in `web/app/Modules/<Name>` with a public `Contracts/` namespace | 2 |
+| `judge/` | Rust workspace: `worker`, `runner`, `similarity`, `sys` (all `unsafe`), `languages/*.toml` | 3 |
+| `contracts/v1/` | JSON Schemas + shared fixtures for PHP↔Rust messages | 0 (draft), 2 |
+| `deploy/` | Compose files, Caddy, systemd units, Grafana dashboards, alert rules | 2, 8 |
+| `bench/` | k6 scenarios, chaos scripts, chart generation | 8 |
+| `docs/` | architecture, ADRs, security, operations, product guides | 0 → |
+
+## Module boundaries (web)
+Allowed dependencies (enforced by a Pest architecture test from phase 2):
+`Groups→Identity`, `Problems→Identity`, `Contests→Problems,Groups`, `Submissions→Problems,Contests`,
+`Scoreboard→Contests,Submissions`, `Integrity→Submissions`; every module may call `Audit\Contracts\AuditLog`.
+A module never touches another module's tables.
+
+## Judge boundaries
+- `judge-worker` has no database credentials and no privileges.
+- `sandbox-runner` is the only privileged process; its only input is a validated `RunSpec`.
+- Every `unsafe` block lives in `judge/crates/sys` and has a `// SAFETY:` comment.
+
+## Environment notes
+- Development host is macOS on Apple silicon: no PHP/Composer/Rust on the host, everything runs in containers.
+- The sandbox needs Linux: Lima VM (`scripts/doctor/lima.yaml`) or a privileged Docker Desktop container.
+  arm64 timings are not comparable with x86_64 production.
