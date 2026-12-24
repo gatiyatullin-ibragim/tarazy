@@ -23,10 +23,10 @@ samples go to `--csv` or `--json`.
 |---|---|---|---|---|---|---|
 | 2026-12-24 | Docker Desktop VM on Apple silicon (aarch64, 10 vCPU, kernel 7.0.14-linuxkit; `apple,virtualization-generic-platform`), development laptop, other work running | 30 × 500 ms | 485.4 / 486.2 / 505.5 / 608.6 | 4.6 % | 489.0 / 611.0 | [json](../../bench/calibration/2026-12-24-docker-desktop-arm64.json), [csv](../../bench/calibration/2026-12-24-docker-desktop-arm64.csv) |
 | 2026-12-24 | same, an earlier series a few minutes before (summary only, raw data not kept) | 30 × 500 ms | 487.3 / 487.9 / 488.6 / 488.9 | 0.08 % | 492.4 / 495.0 | — |
-| — | GitHub `ubuntu-24.04` x86_64 hosted runner | 20 × 500 ms | printed by the CI `judge` job; not recorded here | | | |
+| 2026-12-24 | GitHub `ubuntu-24.04` hosted runner: AMD EPYC 9V74, 4 vCPU, SMT on, Azure VM, kernel 7.0.0-1020-azure | 20 × 500 ms | 458.6 / 459.0 / 465.1 / 481.9 | 1.14 % | 460.2 / 488.8 | CI run 51633601253, job `judge`, step "Calibration" (log only; GitHub keeps logs for a limited time) |
 | — | production judge VM, x86_64 | | **not measured** (phase 8/10) | | | |
 
-Reading: on a quiet moment the spread was under 0.1 %. In the saved series, one run in 30 took 25 % longer (608.6 ms
+Reading: the shared x86_64 CI VM (SMT on, other tenants) had a max 5 % above the median. On the arm64 laptop, at a quiet moment the spread was under 0.1 %. In the saved series, one run in 30 took 25 % longer (608.6 ms
 against a median of 486.2 ms), and so did the wall time: the virtual CPU was descheduled or slowed by the host. It
 happened on a laptop with other work running. CPU time inside a VM does not separate "the guest used the CPU" from
 "the host stole it". This is exactly the noise the near-limit rerun rule absorbs. **arm64 timings are not comparable

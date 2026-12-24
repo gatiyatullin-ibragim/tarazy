@@ -1,6 +1,6 @@
 # Progress
 
-## Current phase: 3 (sandbox and judge CLI), done locally; PR open, next is phase 4
+## Current phase: 3 (sandbox and judge CLI) done; next is phase 4
 
 Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommended (PLAN.md §5).
 
@@ -63,6 +63,9 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
   an earlier quiet series had CV 0.08 %. Raw data in `bench/calibration/`. x86_64 production: not measured.
 - 27 unit/property/contract tests; contracts `run-spec`, `run-report` with 21 fixtures, checked by PHP, Python, Rust.
 - CI job `judge` (x86_64 hosted runner): fmt, clippy `-D warnings`, tests, hostile suite, calibration; behind `ci-gate`.
+  First run: 17/19 on x86_64 (bash calls `getpgrp`, which aarch64 does not have); fixed, then **19/19 on x86_64**
+  (AMD EPYC 9V74, kernel 7.0.0-azure, 28.6 s). CI calibration 20 × 500 ms: median 459.0 ms, max 481.9, CV 1.14 %.
+- Merged as PR #11.
 
 ### Next: phase 4
 - End-to-end path: outbox → Redis Streams → `judge-worker` → `sandbox-runner` → results → live updates.
@@ -73,4 +76,3 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
 
 ### Not verified yet
 - `make doctor` inside a Lima VM (Lima is not installed on the dev machine).
-- Sandbox on the GitHub `ubuntu-24.04` runner: verified by the first run of the `judge` job (see the PR).

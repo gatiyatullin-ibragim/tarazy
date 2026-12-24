@@ -26,7 +26,8 @@ Updated at the end of every phase. Each entry: what is missing or weak, the effe
 
 ## Phase 3
 - **x86_64 seccomp lists are checked only by CI.** The lists come from aarch64 `strace` plus the x86_64 legacy
-  variants. The hostile suite runs on the GitHub x86_64 runner, but production-like x86_64 hardware is not measured.
+  variants. The hostile suite passes on the GitHub x86_64 runner (19/19; its first run found a missing `getpgrp`),
+  but there is no local x86_64 machine, and production-like hardware is not measured.
 - **No coverage-guided fuzzing.** `RunSpec` parsing and validation are covered by proptest properties (random
   input never panics; accepted specs satisfy every bound), not by `cargo fuzz` (it needs a nightly toolchain).
 - **The seccomp lists have not been diffed against nsjail's or Docker's default profile** call by call. The risk:
@@ -38,8 +39,8 @@ Updated at the end of every phase. Each entry: what is missing or weak, the effe
 - **Checkers are built in only** (`exact`, `tokens`, `float:<eps>`). Teacher-written checkers arrive in phase 5; they
   will run in the sandbox with their own profile, because the brief treats them as hostile too.
 - **Interactive problems are not supported** (one stdin file, one stdout file per run).
-- **Calibration exists only for the arm64 development VM.** The x86_64 CI runner prints its numbers in the job log;
-  the production VM is not measured (phase 8/10). SMT and memory-bandwidth interference are not measured.
+- **Calibration exists for the arm64 development VM and one GitHub x86_64 runner only** (shared VMs, both noisy).
+  The production VM is not measured (phase 8/10). SMT and memory-bandwidth interference are not measured.
 - **Languages:** C++20 (GCC 14.2) and Python 3.13 only, from Debian trixie packages. More languages are a manifest
   plus seccomp profile each; not in scope now.
 - **The runner reaps finished handlers only when a new connection arrives**, so a finished handler stays a zombie
