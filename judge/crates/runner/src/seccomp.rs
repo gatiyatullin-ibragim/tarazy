@@ -179,7 +179,15 @@ fn compile_extra() -> Vec<libc::c_long> {
     ];
     #[cfg(target_arch = "x86_64")]
     v.extend([
-        SYS_fork, SYS_vfork, SYS_pipe, SYS_unlink, SYS_rename, SYS_mkdir, SYS_chmod, SYS_rmdir, SYS_getpgrp,
+        SYS_fork,
+        SYS_vfork,
+        SYS_pipe,
+        SYS_unlink,
+        SYS_rename,
+        SYS_mkdir,
+        SYS_chmod,
+        SYS_rmdir,
+        SYS_getpgrp,
     ]);
     v
 }
