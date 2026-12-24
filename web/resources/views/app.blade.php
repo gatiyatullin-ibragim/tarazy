@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <meta property="csp-nonce" nonce="{{ Vite::cspNonce() }}">
+    <meta property="csp-nonce" nonce="{{ request()->attributes->get('csp_nonce') }}">
     <title inertia>{{ config('app.name') }}</title>
-    <script nonce="{{ Vite::cspNonce() }}">
+    <script nonce="{{ request()->attributes->get('csp_nonce') }}">
         (function () {
             try {
                 var t = localStorage.getItem('theme');

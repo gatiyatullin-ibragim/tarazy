@@ -29,6 +29,7 @@ jobs:
       - name: Larastan
         run: docker compose run --rm --no-deps -T web vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
       - name: Pest
+        timeout-minutes: 5
         run: docker compose run --rm -T web php artisan test --compact
       - name: Service logs on failure
         if: failure()

@@ -7,17 +7,20 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Content-Security-Policy without 'unsafe-inline' (brief §9): scripts and styles need the per-request nonce,
- * which the Blade root view passes to Vite. In development the Vite dev server origin is allowed as well.
+ * generated here, handed to Vite for its tags and read by the Blade root view for the inline theme script. In development the Vite dev server origin is allowed as well.
  */
 final class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $nonce = Vite::useCspNonce();
+        $nonce = Str::random(40);
+        $request->attributes->set('csp_nonce', $nonce);
+        Vite::useCspNonce($nonce);
         $response = $next($request);
 
         $dev = '';
