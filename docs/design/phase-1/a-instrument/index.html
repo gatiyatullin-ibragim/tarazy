@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Посылка H4K9-2QXM · Прибор</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+body{font:16px/1.5 "Geologica",system-ui,sans-serif;font-variation-settings:"SHRP" 40}
+.mono,.sc-ax,.sc-n,.sc-fail{font-family:"Geist Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.wrap{max-width:1360px;margin:0 auto;padding:0 max(32px,4vw)}
+header{border-bottom:1px solid var(--line);background:var(--surface)}
+header .wrap{display:flex;align-items:center;gap:28px;height:56px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:.01em;text-decoration:none;color:var(--ink)}
+.mark svg{display:block}
+nav.crumbs{display:flex;gap:8px;color:var(--ink-2);font-size:14px;flex-wrap:wrap}
+nav.crumbs a{color:inherit;text-decoration:none}nav.crumbs a:hover{color:var(--ink)}
+nav.crumbs span+span::before{content:"/";margin-right:8px;color:var(--line)}
+.who{margin-left:auto;font-size:14px;color:var(--ink-2)}
+
+.hero{background:var(--surface);border-bottom:1px solid var(--line)}
+.hero .wrap{display:grid;grid-template-columns:minmax(260px,330px) minmax(0,1fr);gap:48px;padding-top:36px;padding-bottom:28px}
+.read .lab{font-size:14px;color:var(--ink-2);margin:0 0 6px}
+.read .code{font-family:"Geist Mono",monospace;font-size:72px;line-height:1;font-weight:500;letter-spacing:-.02em;margin:0;color:var(--ink);transition:color .2s}
+.read .code.v-TLE{color:var(--tle)}.read .code.v-OK{color:var(--ok)}
+.read .say{font-size:20px;line-height:1.3;margin:14px 0 0;font-weight:450;max-width:22ch}
+.read .prog{margin-top:22px;font-size:14px;color:var(--ink-2)}
+.read .prog b{font-family:"Geist Mono",monospace;font-weight:500;color:var(--ink);font-size:15px}
+.meter{border-left:1px solid var(--line);padding-left:40px}
+.meter .cap .lim{white-space:nowrap}
+.meter .cap{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--ink-2);margin-bottom:4px}
+.meter svg{width:100%;display:block;overflow:visible}
+.sc-ax{font-size:11px;fill:var(--ink-2)}.sc-ax-lim{fill:var(--ink)}
+.sc-n{font-size:11px;fill:var(--ink-2)}
+.sc-fail{font-size:12px;fill:var(--tle);font-weight:500}
+.sc-tick{animation:grow .18s ease-out both;transform-box:fill-box;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(0)}}
+.sc-active{animation:blink 1s steps(2,start) infinite}@keyframes blink{50%{opacity:.35}}
+
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.figs div{padding:18px 0 20px;border-right:1px solid var(--line-2)}
+.figs div+div{padding-left:24px}.figs div:last-child{border-right:0}
+.figs dt{font-size:13px;color:var(--ink-2)}
+.figs dd{margin:4px 0 0;font-size:28px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.figs dd small{font-size:14px;color:var(--ink-2);font-weight:400}
+
+main .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;padding-top:32px;padding-bottom:64px}
+h2{font-size:17px;font-weight:600;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:400;color:var(--ink-2);text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line-2);font-family:"Geist Mono",monospace;font-variant-numeric:tabular-nums}
+td.v{font-weight:500}td.v-TLE{color:var(--tle)}td.v-OK{color:var(--ok)}td.v-none{color:var(--ink-2)}
+tr.fail td{background:color-mix(in srgb,var(--tle) 7%,transparent)}
+td.bar{width:34%;padding-right:0}
+td.bar i{display:block;height:6px;background:var(--brass-wash);position:relative}
+td.bar i b{position:absolute;inset:0 auto 0 0;background:var(--brass)}
+tr.fail td.bar i b{background:var(--tle)}
+.tests{max-height:640px;overflow:auto}
+.src{background:var(--surface);border:1px solid var(--line);border-radius:4px}
+.src .top{display:flex;gap:16px;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink-2);flex-wrap:wrap}
+pre{margin:0;padding:12px 0;overflow:auto;font:13.5px/1.6 "Geist Mono",monospace}
+pre span{display:block;padding:0 14px}
+pre span::before{content:attr(data-n);display:inline-block;width:2.4em;color:var(--ink-2);opacity:.7;text-align:right;margin-right:16px}
+.meta{margin:20px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 20px;font-size:14px}
+.meta dt{color:var(--ink-2)}.meta dd{margin:0}
+.acts{display:flex;gap:12px;margin-top:24px;flex-wrap:wrap}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:hover{border-color:var(--ink-2)}
+.demo-note{margin-top:14px}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr;gap:20px;padding-top:24px}
+  .meter{border-left:0;padding-left:0}
+  .read .code{font-size:56px}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .figs div:nth-child(3){padding-left:0}
+  .figs div:nth-child(2n){border-right:0}
+  .figs div:nth-child(-n+2){border-bottom:1px solid var(--line-2)}
+  main .wrap{grid-template-columns:1fr;gap:36px}
+  .who{display:none}
+}
+@media (max-width:600px){
+  .wrap{padding:0 16px}
+  header .wrap{gap:14px}
+  nav.crumbs span:not(:last-child){display:none}
+  nav.crumbs span+span::before{content:none}
+  .figs dd{font-size:22px}
+  .meter .cap .lim{display:none}
+  .read .say{font-size:18px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="mark" href="#" aria-label="Tarazy">
+    <svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><g stroke="var(--brass)" stroke-width="2"><path d="M2 18V10M6 18V6M10 18V12M14 18V3M18 18V8"/></g></svg>
+    Tarazy
+  </a>
+  <nav class="crumbs" aria-label="Навигация"><span><a href="#">Практикум, неделя 7</a></span><span><a href="#">C. Балласт</a></span><span>Посылка H4K9-2QXM</span></nav>
+  <div class="who">Демо-студент 07</div>
+</div></header>
+
+<section class="hero" aria-labelledby="vlab"><div class="wrap">
+  <div class="read">
+    <p class="lab" id="vlab">Вердикт</p>
+    <p class="code" id="code">—</p>
+    <p class="say" id="say">Посылка в очереди</p>
+    <p class="prog" id="prog"></p>
+  </div>
+  <div class="meter">
+    <div class="cap"><span>Время на тест, мс — каждая риска один тест</span><span class="mono lim">лимит 1&#8239;000 мс</span></div>
+    <svg id="scale" role="img" aria-label="Шкала тестов"></svg>
+  </div>
+</div></section>
+
+<div class="wrap">
+  <dl class="figs">
+    <div><dt>Пройдено</dt><dd id="f-pass">—</dd></div>
+    <div><dt>Наибольшее время среди пройденных</dt><dd id="f-time">—</dd></div>
+    <div><dt>Пик памяти</dt><dd id="f-mem">—</dd></div>
+    <div><dt>Больше половины лимита</dt><dd id="f-slow">—</dd></div>
+  </dl>
+</div>
+
+<main><div class="wrap">
+  <section aria-labelledby="ht">
+    <h2 id="ht">Тесты</h2>
+    <div class="tests"><table>
+      <thead><tr><th>№</th><th>Вердикт</th><th>CPU, мс</th><th>Память, МиБ</th><th>Доля лимита</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+  <section aria-labelledby="hs">
+    <h2 id="hs">Решение</h2>
+    <div class="src">
+      <div class="top"><span>main.cpp · C++20, GCC</span><span class="mono">25 строк</span></div>
+      <pre id="src"></pre>
+    </div>
+    <dl class="meta">
+      <dt>Отправлено</dt><dd>24 дек 2026, 19:42:08 (Алматы), время сервера</dd>
+      <dt>Задача</dt><dd>C. Балласт · 1&nbsp;с · 256&nbsp;МиБ</dd>
+    </dl>
+    <div class="acts"><button class="pri" type="button">Изменить и отправить</button><button type="button">Сравнить с прошлой</button><button type="button" id="replay">Показать проверку заново</button></div>
+    <p class="demo-note">Прототип направления A. Пользователь, задача и посылка вымышлены.</p>
+  </section>
+</div></main>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script src="../shared/sim.js"></script>
+<script>
+{
+  const { SUB, VERDICT, fmt, TL } = T;
+  const $ = (id) => document.getElementById(id);
+  $("src").innerHTML = SUB.source.map((l, i) => `<span data-n="${i + 1}">${l.replace(/&/g, "&amp;").replace(/</g, "&lt;") || " "}</span>`).join("");
+  const sc = T.scale($("scale"), { h: 170, axis: true, labels: true, tick: 3 });
+  let lastPhase = "";
+
+  function render(s) {
+    sc.draw(s);
+    const code = $("code"), say = $("say"), prog = $("prog");
+    $("vlab").textContent = s.phase === "running" ? "Проверяется тест" : s.phase === "done" ? "Вердикт" : "Состояние";
+    code.className = "code";
+    const fin = s.tests.slice(0, s.done);
+    if (s.phase === "queued") { code.textContent = "…"; say.textContent = "Посылка в очереди"; prog.innerHTML = `Перед вами <b>${s.queuePos}</b> ${s.queuePos === 1 ? "посылка" : "посылки"}`; }
+    else if (s.phase === "compiling") { code.textContent = "…"; say.textContent = "Компилируется"; prog.innerHTML = "g++ -std=c++20 -O2"; }
+    else if (s.phase === "running") { code.textContent = String(s.done + 1).padStart(2, "0"); say.textContent = "Идёт проверка"; prog.innerHTML = `Тест <b>${s.done + 1}</b> из <b>${SUB.total}</b>`; }
+    else { code.textContent = "TLE"; code.classList.add("v-TLE"); say.textContent = `Превышен лимит времени на тесте ${SUB.failAt} из ${SUB.total}`; prog.innerHTML = `Остальные ${SUB.total - SUB.failAt} тестов не запускались`; }
+
+    const ok = fin.filter((t) => t.v === "OK");
+    $("f-pass").innerHTML = s.done ? `${ok.length}<small> из ${SUB.total}</small>` : "—";
+    $("f-time").innerHTML = ok.length ? `${fmt.ms(Math.max(...ok.map((t) => t.ms)))}<small> мс</small>` : "—";
+    $("f-mem").innerHTML = fin.length ? `${fmt.mib(Math.max(...fin.map((t) => t.mem)))}<small> из 256 МиБ</small>` : "—";
+    const slow = ok.find((t) => t.ms >= TL / 2);
+    $("f-slow").innerHTML = slow ? `с теста ${slow.i}` : (s.phase === "done" ? "нет" : "—");
+
+    $("rows").innerHTML = s.tests.map((t) => {
+      if (t.v === null || t.v === "run") return `<tr><td>${t.i}</td><td class="v v-none">${t.v === "run" ? "идёт" : s.phase === "done" ? "не запускался" : ""}</td><td></td><td></td><td class="bar"><i></i></td></tr>`;
+      const f = Math.min(t.ms / TL, 1);
+      return `<tr class="${t.v === "OK" ? "" : "fail"}"><td>${t.i}</td><td class="v v-${t.v}">${t.v}</td><td>${t.over ? "&gt;" + fmt.ms(TL) : fmt.ms(t.ms)}</td><td>${fmt.mib(t.mem)}</td><td class="bar"><i><b style="width:${(f * 100).toFixed(1)}%"></b></i></td></tr>`;
+    }).join("");
+
+    if (s.phase !== lastPhase) {
+      lastPhase = s.phase;
+      $("live").textContent = s.phase === "done" ? `Вердикт: ${VERDICT.TLE.ru}, тест ${SUB.failAt}` : s.phase === "compiling" ? "Компиляция" : s.phase === "running" ? "Проверка началась" : "";
+    }
+  }
+  const ctl = T.run(render);
+  $("replay").addEventListener("click", () => ctl.replay());
+}
+</script>
+</body>
+</html>

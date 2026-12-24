@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Посылка H4K9-2QXM · Пульт</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+html,body{height:100%}
+body{font:14px/1.45 "Inter Tight",system-ui,sans-serif;display:flex;flex-direction:column}
+.mono,pre,td,.sc-n,.sc-fail{font-family:"Fira Code",ui-monospace,monospace;font-variant-ligatures:none;font-feature-settings:"calt" 0;font-variant-numeric:tabular-nums}
+.bar{display:flex;align-items:center;gap:14px;height:44px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--surface);flex:none}
+.mark{display:flex;gap:8px;align-items:center;font-weight:650;color:var(--ink);text-decoration:none}
+.bar .path{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .path b{color:var(--ink);font-weight:550}
+.bar .sp{flex:1}
+button{font:inherit;min-height:32px;padding:0 12px;border-radius:3px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+button.pri{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+button:hover{border-color:var(--ink-2)}
+.split{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(420px,1fr);min-height:0}
+.ed{display:flex;flex-direction:column;border-right:1px solid var(--line);min-height:0;background:var(--surface)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);flex:none}
+.tabs span{padding:9px 14px;border-right:1px solid var(--line);color:var(--ink-2)}
+.tabs span[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--brass)}
+pre{margin:0;flex:1;overflow:auto;padding:10px 0;font-size:13.5px;line-height:1.6}
+pre span{display:block;padding-right:16px}
+pre span::before{content:attr(data-n);display:inline-block;width:3.2em;padding-right:1.2em;text-align:right;color:var(--ink-2);opacity:.6}
+.ed .foot{display:flex;gap:16px;padding:6px 14px;border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;flex:none}
+
+.jd{display:flex;flex-direction:column;min-height:0}
+.head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.chip{font-family:"Fira Code",monospace;font-weight:600;font-size:15px;padding:3px 9px;border-radius:3px;background:var(--line-2);color:var(--ink-2)}
+.chip.v-TLE{background:color-mix(in srgb,var(--tle) 14%,transparent);color:var(--tle)}
+.head .t{font-weight:550;font-size:15px}
+.head .t small{display:block;font-weight:400;color:var(--ink-2);font-size:13px}
+.head .k{display:flex;gap:18px;color:var(--ink-2);font-size:13px;text-align:right}
+.head .k b{display:block;color:var(--ink);font-family:"Fira Code",monospace;font-weight:500;font-size:14px}
+.sc{padding:8px 16px 0;border-bottom:1px solid var(--line);background:var(--surface)}
+.sc svg{width:100%;display:block;overflow:visible}
+.sc-n{font-size:11px;fill:var(--ink-2)}.sc-fail{font-size:11px;fill:var(--tle);font-weight:600}
+.sc-tick{animation:grow .14s ease-out both;transform-box:fill-box;transform-origin:bottom}@keyframes grow{from{transform:scaleY(0)}}
+.sc-active{animation:blink 1s steps(2,start) infinite}@keyframes blink{50%{opacity:.35}}
+.log{flex:1;overflow:auto;min-height:0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{position:sticky;top:0;background:var(--bg);font-weight:500;color:var(--ink-2);text-align:right;padding:6px 10px;border-bottom:1px solid var(--line);font-family:"Inter Tight",sans-serif}
+th:first-child,td:first-child{text-align:left;padding-left:16px}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td{padding:3px 10px;text-align:right;border-bottom:1px solid var(--line-2);white-space:nowrap}
+td.v-OK{color:var(--ok)}td.v-TLE{color:var(--tle);font-weight:600}td.none{color:var(--ink-2)}
+tr.fail td{background:color-mix(in srgb,var(--tle) 8%,transparent)}
+tr.run td{background:var(--brass-wash)}
+td.p{width:120px;padding-right:16px}
+td.p i{display:inline-block;vertical-align:middle;width:64px;height:4px;background:var(--line-2);position:relative;margin-left:8px}
+td.p i b{position:absolute;inset:0 auto 0 0;background:var(--brass)}
+tr.fail td.p i b{background:var(--tle)}
+.jd .foot{padding:8px 16px;border-top:1px solid var(--line);color:var(--ink-2);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--surface)}
+
+@media (max-width:900px){
+  html,body{height:auto}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .jd{order:-1}
+  .ed{border-right:0;border-top:1px solid var(--line)}
+  .log{max-height:none}
+  .bar .hide-s{display:none}
+  .head{grid-template-columns:auto 1fr}
+  .head .k{grid-column:1/-1;justify-content:space-between;text-align:left}
+  td.p i{display:none}td.p{width:auto}
+}
+@media (max-width:600px){ th.w,td.w{display:none} }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a class="mark" href="#"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><g stroke="var(--brass)" stroke-width="2"><path d="M2 16V9M6 16V5M10 16V11M14 16V2M18 16V7"/></g></svg>Tarazy</a>
+  <span class="path"><span class="hide-s">Практикум, неделя 7 / </span><b>C. Балласт</b> / H4K9-2QXM</span>
+  <span class="sp"></span>
+  <button type="button" class="hide-s">Запуск на своём вводе</button>
+  <button type="button" class="pri">Отправить</button>
+</div>
+
+<div class="split">
+  <section class="ed" aria-label="Решение">
+    <div class="tabs"><span aria-current="true">main.cpp</span><span>Ввод</span><span>Условие</span></div>
+    <pre id="src"></pre>
+    <div class="foot"><span>C++20, GCC</span><span>25 строк</span><span>Отправлено 24 дек 2026, 19:42:08 (Алматы)</span></div>
+  </section>
+
+  <section class="jd" aria-label="Проверка">
+    <div class="head">
+      <span class="chip" id="chip">…</span>
+      <div class="t" id="title">В очереди<small id="sub">позиция 2</small></div>
+      <div class="k">
+        <span>Пройдено<b id="k1">—</b></span>
+        <span>Макс. CPU<b id="k2">—</b></span>
+        <span>Пик памяти<b id="k3">—</b></span>
+      </div>
+    </div>
+    <div class="sc"><svg id="scale" role="img" aria-label="Шкала тестов"></svg></div>
+    <div class="log"><table>
+      <thead><tr><th>№</th><th>Вердикт</th><th>CPU, мс</th><th class="w">Wall, мс</th><th>Память, МиБ</th><th>Лимит</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="foot"><span>Компиляция: g++ -std=c++20 -O2, без предупреждений</span><span>Прототип C · данные вымышлены · <button type="button" id="replay">Повторить</button></span></div>
+  </section>
+</div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script src="../shared/sim.js"></script>
+<script>
+{
+  const { SUB, VERDICT, fmt, TL } = T;
+  const $ = (id) => document.getElementById(id);
+  $("src").innerHTML = SUB.source.map((l, i) => `<span data-n="${i + 1}">${l.replace(/&/g, "&amp;").replace(/</g, "&lt;") || " "}</span>`).join("");
+  const sc = T.scale($("scale"), { h: 54, axis: false, labels: true, tick: 2 });
+  let lastPhase = "";
+  function render(s) {
+    sc.draw(s);
+    const chip = $("chip"); chip.className = "chip";
+    const fin = s.tests.slice(0, s.done), ok = fin.filter((t) => t.v === "OK");
+    const title = (t, sub) => { $("title").firstChild.textContent = t; $("sub").textContent = sub; };
+    if (s.phase === "queued") { chip.textContent = "…"; title("В очереди", `позиция ${s.queuePos}`); }
+    else if (s.phase === "compiling") { chip.textContent = "…"; title("Компиляция", "g++ -std=c++20 -O2"); }
+    else if (s.phase === "running") { chip.textContent = `${s.done + 1}/${SUB.total}`; title("Идёт проверка", `тест ${s.done + 1}`); }
+    else { chip.textContent = "TLE"; chip.classList.add("v-TLE"); title(VERDICT.TLE.ru, `тест ${SUB.failAt} из ${SUB.total}, остальные не запускались`); }
+    $("k1").textContent = s.done ? `${ok.length}/${SUB.total}` : "—";
+    $("k2").textContent = ok.length ? `${fmt.ms(Math.max(...ok.map((t) => t.ms)))} мс` : "—";
+    $("k3").textContent = fin.length ? `${fmt.mib(Math.max(...fin.map((t) => t.mem)))} МиБ` : "—";
+    $("rows").innerHTML = s.tests.map((t) => {
+      if (t.v === null || t.v === "run") return `<tr class="${t.v === "run" ? "run" : ""}"><td>${t.i}</td><td class="none">${t.v === "run" ? "идёт" : s.phase === "done" ? "—" : ""}</td><td></td><td class="w"></td><td></td><td class="p"></td></tr>`;
+      const f = Math.min(t.ms / TL, 1);
+      return `<tr class="${t.v === "OK" ? "" : "fail"}"><td>${t.i}</td><td class="v-${t.v}">${t.v}</td><td>${t.over ? "&gt;" + fmt.ms(TL) : fmt.ms(t.ms)}</td><td class="w">${fmt.ms(t.wall)}</td><td>${fmt.mib(t.mem)}</td><td class="p">${t.over ? "&gt;100%" : fmt.pct(f)}<i><b style="width:${(f * 100).toFixed(1)}%"></b></i></td></tr>`;
+    }).join("");
+    if (s.phase !== lastPhase) {
+      lastPhase = s.phase;
+      $("live").textContent = s.phase === "done" ? `Вердикт: ${VERDICT.TLE.ru}, тест ${SUB.failAt}` : s.phase === "compiling" ? "Компиляция" : s.phase === "running" ? "Проверка началась" : "";
+    }
+  }
+  const ctl = T.run(render);
+  $("replay").addEventListener("click", () => ctl.replay());
+}
+</script>
+</body>
+</html>

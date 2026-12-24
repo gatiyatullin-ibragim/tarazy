@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Посылка H4K9-2QXM · Протокол</title>
+<link rel="stylesheet" href="../shared/fonts.css">
+<link rel="stylesheet" href="../shared/tokens.css">
+<style>
+body{font:17px/1.6 "Golos Text",system-ui,sans-serif;background:var(--surface)}
+.mono,.sc-n,.sc-fail,td.n,pre{font-family:"Roboto Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+header{max-width:1120px;margin:0 auto;padding:22px max(24px,4vw);display:flex;align-items:baseline;gap:20px;font-size:15px;color:var(--ink-2)}
+header .mark{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;text-decoration:none}
+header a{color:inherit}
+.page{max-width:1120px;margin:0 auto;padding:28px max(24px,4vw) 96px;display:grid;grid-template-columns:200px minmax(0,680px);column-gap:64px;justify-content:center}
+aside{font-size:14px;line-height:1.5;color:var(--ink-2);padding-top:14px}
+aside dl{margin:0;display:grid;gap:14px}
+aside dt{color:var(--ink-2)}aside dd{margin:0;color:var(--ink)}
+aside .stamp{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+.status{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--ink-2);margin:0 0 18px}
+.chip{font-family:"Roboto Mono",monospace;font-size:14px;font-weight:600;padding:2px 8px;border:1.5px solid currentColor;border-radius:3px;color:var(--ink-2)}
+.chip.v-TLE{color:var(--tle)}
+h1{font-size:40px;line-height:1.12;font-weight:600;letter-spacing:-.015em;margin:0;max-width:20ch;text-wrap:balance}
+.lede{font-size:19px;line-height:1.6;margin:20px 0 0;max-width:62ch;color:var(--ink)}
+figure{margin:40px 0 0}
+figure svg{width:100%;display:block;overflow:visible}
+figcaption{font-size:14px;color:var(--ink-2);margin-top:6px;max-width:62ch}
+.sc-n{font-size:11px;fill:var(--ink-2)}.sc-fail{font-size:12px;fill:var(--tle);font-weight:600}
+.sc-tick{animation:grow .2s ease-out both;transform-box:fill-box;transform-origin:bottom}@keyframes grow{from{transform:scaleY(0)}}
+.sc-active{animation:blink 1s steps(2,start) infinite}@keyframes blink{50%{opacity:.35}}
+h2{font-size:22px;font-weight:600;margin:64px 0 6px;letter-spacing:-.01em}
+h2+p{margin:0 0 18px;color:var(--ink-2);font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+tbody th{text-align:left;font-weight:600;font-size:14px;padding:22px 0 6px;color:var(--ink);border-bottom:1px solid var(--ink)}
+td{padding:7px 0;border-bottom:1px solid var(--line-2);vertical-align:middle}
+td.n{width:3em;color:var(--ink-2)}
+td.v{width:9.5em}
+td.v b{font-weight:500}td.v.v-TLE b{color:var(--tle)}td.v.v-OK b{color:var(--ok)}td.v.none{color:var(--ink-2)}
+td.t{width:6.5em;text-align:right;padding-right:16px;font-family:"Roboto Mono",monospace;font-variant-numeric:tabular-nums}
+td.bar i{display:block;height:4px;background:var(--line-2);position:relative}
+td.bar i b{position:absolute;inset:0 auto 0 0;background:var(--brass)}
+td.bar i::after{content:"";position:absolute;right:0;top:-4px;bottom:-4px;width:1px;background:var(--brass)}
+tr.fail td.bar i b{background:var(--tle)}
+tr.fail td{border-bottom-color:var(--tle)}
+td.m{width:5.5em;text-align:right;color:var(--ink-2);font-family:"Roboto Mono",monospace;font-size:14px}
+pre{margin:0;font-size:14px;line-height:1.65;padding:20px 24px;background:var(--bg);border-radius:3px;overflow:auto}
+.acts{display:flex;gap:12px;margin-top:40px;flex-wrap:wrap}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 18px;border-radius:3px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.demo-note{margin-top:24px}
+@media (max-width:960px){
+  .page{grid-template-columns:minmax(0,1fr);row-gap:0}
+  aside{order:2;padding-top:48px}
+  aside dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:600px){
+  header{padding:16px}
+  header .crumb{display:none}
+  .page{padding:12px 16px 64px}
+  h1{font-size:30px}
+  .lede{font-size:17px}
+  td.m{display:none}
+  td.v{width:auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="mark" href="#"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><g stroke="var(--brass)" stroke-width="2"><path d="M2 16V9M6 16V5M10 16V11M14 16V2M18 16V7"/></g></svg>Tarazy</a>
+  <span class="crumb"><a href="#">Практикум, неделя 7</a> · <a href="#">C. Балласт</a></span>
+</header>
+
+<div class="page">
+  <aside>
+    <dl>
+      <div><dt>Посылка</dt><dd class="mono">H4K9-2QXM</dd></div>
+      <div><dt>Автор</dt><dd>Демо-студент 07</dd></div>
+      <div><dt>Задача</dt><dd>C. Балласт</dd></div>
+      <div><dt>Лимиты</dt><dd>1&nbsp;с на тест, 256&nbsp;МиБ</dd></div>
+      <div><dt>Язык</dt><dd>C++20, GCC</dd></div>
+      <div><dt>Отправлено</dt><dd>24 дек 2026, 19:42:08<br>Алматы, время сервера</dd></div>
+    </dl>
+    <p class="stamp">Прототип направления B. Пользователь, задача и посылка вымышлены.</p>
+  </aside>
+
+  <article>
+    <p class="status"><span class="chip" id="chip">…</span><span id="state">В очереди</span></p>
+    <h1 id="h1">Посылка ждёт проверки</h1>
+    <p class="lede" id="lede">Перед ней ещё две посылки.</p>
+
+    <figure>
+      <svg id="scale" role="img" aria-label="Шкала тестов: высота риски — доля лимита времени"></svg>
+      <figcaption>Каждая риска — один тест. Высота — доля лимита времени, пунктир — лимит.</figcaption>
+    </figure>
+
+    <h2>Протокол проверки</h2>
+    <p>Проверка останавливается на первом непройденном тесте.</p>
+    <table>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <h2>Исходный код</h2>
+    <p>main.cpp, 25 строк</p>
+    <pre id="src"></pre>
+
+    <div class="acts"><button class="pri" type="button">Изменить и отправить</button><button type="button">Сравнить с прошлой</button><button type="button" id="replay">Показать проверку заново</button></div>
+  </article>
+</div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script src="../shared/sim.js"></script>
+<script>
+{
+  const { SUB, VERDICT, fmt, TL } = T;
+  const $ = (id) => document.getElementById(id);
+  $("src").textContent = SUB.source.join("\n");
+  const sc = T.scale($("scale"), { h: 96, axis: false, labels: true, tick: 2.5 });
+  const word = (n) => (n % 10 === 1 && n % 100 !== 11 ? "тест" : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? "теста" : "тестов");
+  let lastPhase = "";
+
+  function render(s) {
+    sc.draw(s);
+    const chip = $("chip"); chip.className = "chip";
+    const ok = s.tests.slice(0, s.done).filter((t) => t.v === "OK");
+    if (s.phase === "queued") { chip.textContent = "…"; $("state").textContent = "В очереди"; $("h1").textContent = "Посылка ждёт проверки"; $("lede").textContent = s.queuePos === 1 ? "Перед ней одна посылка." : "Перед ней ещё две посылки."; }
+    else if (s.phase === "compiling") { chip.textContent = "…"; $("state").textContent = "Компиляция"; $("h1").textContent = "Решение компилируется"; $("lede").textContent = "Команда: g++ -std=c++20 -O2."; }
+    else if (s.phase === "running") {
+      chip.textContent = `${s.done}/${SUB.total}`; $("state").textContent = "Идёт проверка";
+      $("h1").textContent = `Пройдено ${s.done} ${word(s.done)} из ${SUB.total}`;
+      const mx = ok.length ? Math.max(...ok.map((t) => t.ms)) : 0;
+      $("lede").textContent = `Пока без ошибок. Самый долгий тест занял ${fmt.ms(mx)} мс из ${fmt.ms(TL)}.`;
+    } else {
+      chip.textContent = "TLE"; chip.classList.add("v-TLE"); $("state").textContent = VERDICT.TLE.ru;
+      $("h1").textContent = `Решение превысило лимит времени на ${SUB.failAt}-м тесте`;
+      $("lede").textContent = `До этого ${SUB.passed} ${word(SUB.passed)} пройдены. Время росло вместе с размером входа: с ${SUB.slowFrom}-го теста каждый тест занимал больше половины лимита, самый долгий из пройденных — ${fmt.ms(SUB.maxOkMs)} мс. Тесты ${SUB.failAt + 1}–${SUB.total} не запускались. Пик памяти ${fmt.mib(SUB.peakMem)} МиБ из 256.`;
+    }
+    const row = (t) => {
+      if (t.v === null || t.v === "run") return `<tr><td class="n">${t.i}</td><td class="v none">${t.v === "run" ? "проверяется" : s.phase === "done" ? "не запускался" : "ожидает"}</td><td class="t"></td><td class="bar"><i></i></td><td class="m"></td></tr>`;
+      const f = Math.min(t.ms / TL, 1);
+      return `<tr class="${t.v === "OK" ? "" : "fail"}"><td class="n">${t.i}</td><td class="v v-${t.v}"><b>${t.v}</b> ${t.v === "OK" ? "" : "· лимит"}</td><td class="t">${t.over ? "&gt;" + fmt.ms(TL) : fmt.ms(t.ms)} мс</td><td class="bar"><i><b style="width:${(f * 100).toFixed(1)}%"></b></i></td><td class="m">${fmt.mib(t.mem)} МиБ</td></tr>`;
+    };
+    $("rows").innerHTML =
+      `<tr><th colspan="5">Примеры из условия, 1–3</th></tr>` + s.tests.slice(0, 3).map(row).join("") +
+      `<tr><th colspan="5">Основные тесты, 4–${SUB.total}</th></tr>` + s.tests.slice(3).map(row).join("");
+    if (s.phase !== lastPhase) {
+      lastPhase = s.phase;
+      $("live").textContent = s.phase === "done" ? $("h1").textContent : s.phase === "compiling" ? "Компиляция" : s.phase === "running" ? "Проверка началась" : "";
+    }
+  }
+  const ctl = T.run(render);
+  $("replay").addEventListener("click", () => ctl.replay());
+}
+</script>
+</body>
+</html>

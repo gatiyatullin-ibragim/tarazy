@@ -1,0 +1,30 @@
+/* Phase 1 starting palette (brief 10.3). Dark theme is its own palette, not an inversion. */
+:root{
+  color-scheme:light;
+  --bg:#F5F7F8; --surface:#FFFFFF; --ink:#11161D; --ink-2:#56616E; --line:#D5DBE1; --line-2:#E8ECEF;
+  --brass:#B08430;          /* ticks, graduations, active mark only: 3.2:1 on --bg, never small text */
+  --brass-wash:#F1E8D6;
+  --ok:#1D7A4B; --wa:#C0392B; --tle:#2D5BC6; --mle:#7A3EA5; --re:#9C4A1E; --ce:#6E6420; --ole:#0E7A84; --sv:#8E2D5B; --ie:#56616E;
+  --pending:#C3CBD3; --focus:#2D5BC6;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]){
+  color-scheme:dark;
+  --bg:#0C1014; --surface:#12181E; --ink:#E6EAEE; --ink-2:#97A3AF; --line:#28313A; --line-2:#1A2128;
+  --brass:#D2A453; --brass-wash:#2B2418;
+  --ok:#52C28D; --wa:#F07A6C; --tle:#86A6FF; --mle:#C493EC; --re:#E99863; --ce:#D3C66A; --ole:#55CBD4; --sv:#EC86B5; --ie:#97A3AF;
+  --pending:#36404A; --focus:#86A6FF;
+}}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0C1014; --surface:#12181E; --ink:#E6EAEE; --ink-2:#97A3AF; --line:#28313A; --line-2:#1A2128;
+  --brass:#D2A453; --brass-wash:#2B2418;
+  --ok:#52C28D; --wa:#F07A6C; --tle:#86A6FF; --mle:#C493EC; --re:#E99863; --ce:#D3C66A; --ole:#55CBD4; --sv:#EC86B5; --ie:#97A3AF;
+  --pending:#36404A; --focus:#86A6FF;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.demo-note{font-size:13px;color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
