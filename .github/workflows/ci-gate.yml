@@ -1,0 +1,39 @@
+# Entry point of CI. Each area is a reusable workflow; the final job "ci-gate" is the only required check,
+# so the branch ruleset does not have to list every job (scripts/github-setup.sh).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  php:
+    uses: ./.github/workflows/php.yml
+  frontend:
+    uses: ./.github/workflows/frontend.yml
+  contracts:
+    uses: ./.github/workflows/contracts.yml
+  security:
+    uses: ./.github/workflows/security.yml
+
+  ci-gate:
+    if: always()
+    needs: [php, frontend, contracts, security]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: All required jobs succeeded
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          echo "$RESULTS"
+          echo "$RESULTS" | jq -e 'all(. == "success")' > /dev/null

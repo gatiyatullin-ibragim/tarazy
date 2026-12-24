@@ -1,0 +1,48 @@
+# Tarazy
+
+Онлайн-судья для университетских курсов и контестов по программированию: студент отправляет код, изолированная
+песочница на Rust запускает его на скрытых тестах, вердикт приходит в реальном времени.
+
+> **Состояние: каркас (фаза 2 из 10).** Работают аккаунты, вход с двухфакторной защитой, роли и журнал действий;
+> задач, судьи и контестов пока нет. Начните с [плана](docs/PLAN.md) и [обзора архитектуры](docs/architecture/overview.md).
+> Техническая документация написана на английском. English: [README.md](README.md).
+
+## Что здесь интересного
+- **Чужой код считается враждебным.** Решения, их компиляция и чекеры преподавателей выполняются в собственной
+  песочнице: пространства имён, корень только для чтения, seccomp-списки по языкам, лимиты cgroups v2. Остаточный риск
+  общего ядра назван прямо ([ADR-0003](docs/adr/0003-own-sandbox.md), [модель угроз](docs/security/threat-model.md)).
+- **Посылки не теряются и не дублируются** по устройству системы: transactional outbox, доставка at-least-once,
+  идемпотентные результаты, защита от устаревших попыток ([путь посылки](docs/architecture/submission-flow.md)).
+- **Числа можно воспроизвести.** Каждая цифра производительности будет ссылаться на сырые данные и команду.
+  Сейчас цифр нет, потому что ничего ещё не измерено.
+
+## Запуск
+Нужны Docker с Compose v2, GNU make, bash, openssl. Больше ничего на машину ставить не нужно.
+```sh
+git clone https://github.com/gatiyatullin-ibragim/tarazy && cd tarazy
+make up      # создаёт .env со случайными секретами, собирает, мигрирует: http://localhost:8080, почта на :8025
+make seed    # по желанию: вымышленные демо-аккаунты (demo-*@example.test), пароль = DEMO_PASSWORD в .env
+make test    # Pest: unit, контракты, архитектура, feature (настоящий PostgreSQL); проверка типов и сборка фронтенда
+```
+Первого администратора назначают из консоли: `docker compose run --rm web php artisan tarazy:role you@example.test admin`.
+
+## Проверка машины для песочницы
+```sh
+make doctor
+```
+Песочнице нужен Linux с cgroups v2. На macOS проверка идёт в Lima VM или в привилегированном контейнере Docker,
+подробнее в [scripts/doctor/README.md](scripts/doctor/README.md).
+
+## Документация
+| | |
+|---|---|
+| [docs/PLAN.md](docs/PLAN.md) | фазы, риски, решения |
+| [docs/architecture/](docs/architecture/) | C4, путь посылки, модель данных, сценарии отказов |
+| [docs/adr/](docs/adr/) | архитектурные решения |
+| [docs/security/threat-model.md](docs/security/threat-model.md) | модель угроз STRIDE и остаточные риски |
+| [contracts/](contracts/) | JSON Schema сообщений PHP↔Rust и общие примеры для тестов обеих сторон |
+| [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | что не сделано или сделано слабо |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | как участвовать, как сообщить об уязвимости |
+
+## Лицензия
+[Apache-2.0](LICENSE).

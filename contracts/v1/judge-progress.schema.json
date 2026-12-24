@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tarazy:contracts:v1:judge-progress",
+  "title": "JudgeProgress v1",
+  "description": "Published by judge-worker to the progress stream while a submission is judged. Best effort: it drives the live scale on the verdict page and is never used to compute a verdict or a score. Stale attempts are dropped by the consumer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "submission_id", "attempt_no", "stage", "seq", "at"],
+  "properties": {
+    "schema": { "const": "tarazy.judge-progress/1" },
+    "submission_id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$" },
+    "attempt_no": { "type": "integer", "minimum": 1 },
+    "seq": { "type": "integer", "minimum": 0, "description": "monotonic within one attempt; lets the client drop reordered events" },
+    "stage": { "enum": ["accepted", "compiling", "running"] },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ordinal", "verdict", "cpu_ms", "wall_ms", "memory_kib"],
+      "properties": {
+        "ordinal": { "type": "integer", "minimum": 1 },
+        "verdict": { "enum": ["OK", "WA", "TLE", "MLE", "RE", "OLE", "SV", "IE"] },
+        "cpu_ms": { "type": "integer", "minimum": 0 },
+        "wall_ms": { "type": "integer", "minimum": 0 },
+        "memory_kib": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "tests_total": { "type": "integer", "minimum": 1 },
+    "at": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    { "if": { "properties": { "stage": { "const": "running" } } }, "then": { "required": ["test", "tests_total"] } },
+    { "if": { "properties": { "stage": { "not": { "const": "running" } } } }, "then": { "not": { "required": ["test"] } } }
+  ]
+}

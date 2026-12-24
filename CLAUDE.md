@@ -21,7 +21,11 @@ Working notes for any Claude Code session on this repository. Read this, then `P
 | Command | What it does | Exists since |
 |---|---|---|
 | `make doctor` | checks kernel, cgroups v2, namespaces, seccomp; on macOS runs the checks in the Lima VM or a privileged Docker container | phase 0 |
-| `scripts/github-setup.sh` | idempotent GitHub settings: labels, milestones, repo options | phase 0 |
+| `scripts/github-setup.sh` | idempotent GitHub settings: labels, milestones, repo options, ruleset | phase 0 |
+| `make up` / `make down` / `make reset` | clean clone → running stack on :8080 (generates `.env`) / stop / stop and delete volumes | phase 2 |
+| `make test` / `make lint` / `make fix` | Pest + frontend build / Pint, Larastan 9, ESLint / apply fixes | phase 2 |
+| `make seed` | fictional demo accounts, password `DEMO_PASSWORD` from `.env` | phase 2 |
+| `docker compose run --rm web php artisan tarazy:role <email> <role> [--revoke]` | grant or revoke a role (audited as console) | phase 2 |
 
 ## Layout (target; directories appear in the phase noted)
 | Path | Contents | Phase |
@@ -46,5 +50,9 @@ A module never touches another module's tables.
 
 ## Environment notes
 - Development host is macOS on Apple silicon: no PHP/Composer/Rust on the host, everything runs in containers.
+- Tests use the `tarazy_test` database; overrides in `phpunit.xml` are `<server … force="true">` because Compose env vars
+  sit in `$_SERVER`, which Laravel reads first. With `<env>` the suite would wipe the development database.
+- Login is throttled at 5/min per account+IP (successful attempts count too): browser scripts that sign in repeatedly
+  must wait or use different demo accounts.
 - The sandbox needs Linux: Lima VM (`scripts/doctor/lima.yaml`) or a privileged Docker Desktop container.
   arm64 timings are not comparable with x86_64 production.

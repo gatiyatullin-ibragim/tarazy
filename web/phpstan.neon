@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    # Level 9 of 10. Level 10 would forbid every implicit `mixed` from framework helpers (config(), request input)
+    # and adds casts, not safety; revisit when the domain code grows (brief §11: "maximal reasonable level").
+    level: 9
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    tmpDir: storage/framework/cache/phpstan

@@ -3,8 +3,9 @@
 An online judge for university programming courses and contests: students submit code, an isolated Rust sandbox
 runs it against hidden tests, and the verdict arrives live.
 
-> **Status: design phase.** Nothing runs yet except `make doctor`. Architecture, decisions and risks are written
-> down before code: start with [the plan](docs/PLAN.md) and [the architecture overview](docs/architecture/overview.md).
+> **Status: skeleton (phase 2 of 10).** Accounts, two-factor sign-in, roles and the audit log work; problems,
+> the judge and contests do not exist yet. Start with [the plan](docs/PLAN.md) and
+> [the architecture overview](docs/architecture/overview.md). Русская версия: [README.ru.md](README.ru.md).
 
 ## What is interesting here
 - **Hostile code by default.** Submissions, their compilation and teachers' checkers run in a custom sandbox:
@@ -15,7 +16,17 @@ runs it against hidden tests, and the verdict arrives live.
 - **Numbers you can reproduce.** Every performance figure will link to raw data and the command that produced it.
   There are no figures yet, because nothing has been measured.
 
-## Check your machine
+## Run it
+Requirements: Docker with Compose v2, GNU make, bash, openssl. Nothing else on the host.
+```sh
+git clone https://github.com/gatiyatullin-ibragim/tarazy && cd tarazy
+make up      # generates .env with random secrets, builds, migrates: http://localhost:8080, mail at :8025
+make seed    # optional fictional demo accounts (demo-*@example.test), password = DEMO_PASSWORD in .env
+make test    # Pest: unit, contract, architecture, feature (real PostgreSQL); frontend type check and build
+```
+The first administrator is made from the console: `docker compose run --rm web php artisan tarazy:role you@example.test admin`.
+
+## Check your machine for the sandbox
 ```sh
 make doctor
 ```
@@ -29,7 +40,9 @@ see [scripts/doctor/README.md](scripts/doctor/README.md).
 | [docs/architecture/](docs/architecture/) | C4 overview, submission flow, data model, failure modes |
 | [docs/adr/](docs/adr/) | architecture decision records |
 | [docs/security/threat-model.md](docs/security/threat-model.md) | STRIDE threat model and residual risks |
-| [contracts/](contracts/) | JSON Schemas for PHP↔Rust messages |
+| [contracts/](contracts/) | JSON Schemas for PHP↔Rust messages, with fixtures both sides test against |
+| [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | what is missing or weak, stated plainly |
+| [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | how to work on it, how to report a vulnerability |
 
 ## Licence
 [Apache-2.0](LICENSE).

@@ -1,0 +1,36 @@
+# PHP: style (Pint), static analysis (Larastan level 9), tests (Pest) against real PostgreSQL 18 and Valkey,
+# inside the same image as local development (PHP 8.6.1 is not offered by setup actions yet; ADR-0011).
+name: php
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Generate a throwaway .env
+        run: scripts/dev/init-env.sh
+      - name: Build the PHP image
+        run: docker compose build web
+      - name: Start PostgreSQL and Valkey
+        run: docker compose up -d --wait postgres valkey
+      - name: Install Composer dependencies from the lock file
+        run: docker compose run --rm --no-deps -T web composer install --no-interaction --no-progress --prefer-dist
+      - name: Pint
+        run: docker compose run --rm --no-deps -T web vendor/bin/pint --test
+      - name: Larastan
+        run: docker compose run --rm --no-deps -T web vendor/bin/phpstan analyse --no-progress --memory-limit=1G --error-format=github
+      - name: Pest
+        timeout-minutes: 5
+        run: docker compose run --rm -T web php artisan test --compact
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=200 postgres valkey

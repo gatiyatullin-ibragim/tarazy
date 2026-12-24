@@ -1,0 +1,91 @@
+# Development stack. `make up` creates .env (secrets generated locally, never committed) and starts everything.
+# Images are pinned by digest (ADR-0011). The judge is not here: it runs on a Linux host or VM (scripts/doctor).
+name: tarazy
+
+x-php: &php
+  build:
+    context: .
+    dockerfile: deploy/docker/php/Dockerfile
+    target: dev
+    args: { UID: "${UID:-1000}", GID: "${GID:-1000}" }
+  image: tarazy-php:dev
+  env_file: .env
+  volumes:
+    - ./web:/app
+    - ./contracts:/contracts:ro
+  depends_on:
+    postgres: { condition: service_healthy }
+    valkey: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:18.7-trixie@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    environment:
+      POSTGRES_DB: tarazy
+      POSTGRES_USER: tarazy
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run make up to create .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tarazy -d tarazy"]
+      interval: 2s
+      retries: 30
+
+  valkey:
+    image: valkey/valkey:9.2.2-trixie@sha256:4f4df4329a2987d49cc51196136f523cbba2f8bd331cca23a7d85ca058e2d28d
+    command: ["valkey-server", "--appendonly", "yes", "--appendfsync", "everysec", "--requirepass", "${REDIS_PASSWORD:?run make up}"]
+    volumes: [valkeydata:/data]
+    healthcheck:
+      test: ["CMD-SHELL", "valkey-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 2s
+      retries: 30
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+
+  garage:
+    image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+    environment:
+      GARAGE_RPC_SECRET: ${GARAGE_RPC_SECRET:?run make up}
+      GARAGE_ADMIN_TOKEN: ${GARAGE_ADMIN_TOKEN:?run make up}
+    volumes:
+      - ./deploy/garage/garage.toml:/etc/garage.toml:ro
+      - garagemeta:/var/lib/garage/meta
+      - garagedata:/var/lib/garage/data
+    ports: ["127.0.0.1:3900:3900"]
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    ports: ["127.0.0.1:8025:8025"]
+
+  web:
+    <<: *php
+    command: ["php-fpm", "-F"]
+    healthcheck:
+      test: ["CMD-SHELL", "php -r 'exit(0);'"]
+      interval: 5s
+
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    volumes:
+      - ./deploy/caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - ./web/public:/app/public:ro
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [web]
+
+  vite:
+    profiles: [hot]
+    image: node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
+    user: "${UID:-1000}:${GID:-1000}"
+    working_dir: /app
+    command: ["npx", "vite", "--host", "0.0.0.0"]
+    environment: { HOME: /tmp }
+    volumes: [./web:/app]
+    ports: ["127.0.0.1:5173:5173"]
+
+volumes:
+  pgdata:
+  valkeydata:
+  garagemeta:
+  garagedata:
