@@ -6,10 +6,15 @@ RUN_PHP := $(COMPOSE) run --rm --no-deps -T web
 RUN_PHP_DB := $(COMPOSE) run --rm -T web
 NODE := scripts/dev/node.sh
 
-.PHONY: help doctor up down reset deps assets migrate seed hot test test-php test-front lint fix logs sh
+JUDGE := judge/scripts/dev.sh
+HOSTILE := cargo test --release --locked -p tarazy-judge --features hostile --test hostile -- --test-threads=1
+RUNS ?= 30
+
+.PHONY: help doctor up down reset deps assets migrate seed hot test test-php test-front lint fix logs sh \
+	judge-image judge-lint judge-test judge-hostile judge-calibrate judge-shell
 
 help: ## List targets
-	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-11s %s\n",$$1,$$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n",$$1,$$2}'
 
 doctor: ## Check that this machine can run the sandbox (kernel, cgroups v2, userns, seccomp)
 	@bash scripts/doctor/doctor.sh
@@ -69,3 +74,23 @@ logs: ## Follow logs of all services
 
 sh: ## Shell in the PHP container
 	$(COMPOSE) run --rm web bash
+
+# Judge (Rust). Everything runs in the judge image. The sandbox needs a privileged container with its own
+# cgroup namespace, never docker.sock. See docs/security/sandbox.md.
+judge-image: ## Build the judge image (Rust toolchain + sandbox rootfs)
+	docker build -t tarazy-judge:dev judge
+
+judge-lint: judge-image ## rustfmt check, clippy with warnings denied
+	$(JUDGE) sh -c 'cargo fmt --all --check && cargo clippy --locked --all-targets --all-features -- -D warnings'
+
+judge-test: judge-image ## Judge unit, property and contract tests
+	$(JUDGE) cargo test --locked --workspace
+
+judge-hostile: judge-image ## Brief 6.5 hostile suite against a real sandbox-runner
+	TARAZY_TEST_LANGUAGES=1 $(JUDGE) --privileged scripts/in-container.sh $(HOSTILE)
+
+judge-calibrate: judge-image ## Timing spread of a CPU-bound reference (RUNS=30)
+	$(JUDGE) --privileged scripts/in-container.sh judge --languages /etc/tarazy/languages calibrate --runs $(RUNS)
+
+judge-shell: judge-image ## Shell in a privileged judge container with sandbox-runner running
+	$(JUDGE) --privileged scripts/in-container.sh bash

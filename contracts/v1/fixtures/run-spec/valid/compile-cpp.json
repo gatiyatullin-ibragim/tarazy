@@ -1,0 +1,1 @@
+{"schema":"tarazy.run-spec/1","language":"cpp20-gcc","stage":"compile","limits":{"cpu_ms":10000,"wall_ms":20000,"memory_kib":1048576,"output_kib":64},"files":[{"name":"main.cpp","content_b64":"aW50IG1haW4oKXt9Cg=="}],"artifacts":["main"]}

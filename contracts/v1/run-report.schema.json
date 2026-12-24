@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tarazy:contracts:v1:run-report",
+  "title": "RunReport v1 (sandbox-runner response)",
+  "description": "sandbox-runner's answer to one RunSpec, framed like the request. Facts only; the judge maps them to a verdict (docs/security/sandbox.md, Verdict priority).",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "report"],
+      "properties": { "status": { "const": "ok" }, "report": { "$ref": "#/$defs/report" } }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason"],
+      "properties": {
+        "status": { "const": "rejected" },
+        "reason": { "type": "string", "description": "the RunSpec failed validation or the runner is busy; nothing was executed" }
+      }
+    }
+  ],
+  "$defs": {
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "termination", "oom_killed", "pids_limit_hit", "output_limit_hit", "cpu_us", "wall_us", "memory_kib", "stdout_b64", "stderr_b64", "artifacts"],
+      "properties": {
+        "schema": { "const": "tarazy.run-report/1" },
+        "termination": {
+          "oneOf": [
+            { "type": "object", "additionalProperties": false, "required": ["kind", "code"], "properties": { "kind": { "const": "exited" }, "code": { "type": "integer", "minimum": 0, "maximum": 255 } } },
+            { "type": "object", "additionalProperties": false, "required": ["kind", "signal"], "properties": { "kind": { "const": "signaled" }, "signal": { "type": "integer", "minimum": 1, "maximum": 64 } } },
+            { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "cpu_limit" } } },
+            { "type": "object", "additionalProperties": false, "required": ["kind"], "properties": { "kind": { "const": "wall_limit" } } },
+            { "type": "object", "additionalProperties": false, "required": ["kind", "message"], "properties": { "kind": { "const": "internal_error" }, "message": { "type": "string" } } }
+          ]
+        },
+        "oom_killed": { "type": "boolean", "description": "memory.events oom_kill > 0 in the run's cgroup" },
+        "pids_limit_hit": { "type": "boolean", "description": "pids.events max > 0" },
+        "output_limit_hit": { "type": "boolean", "description": "stdout or stderr reached output_kib" },
+        "cpu_us": { "type": "integer", "minimum": 0, "description": "cpu.stat usage_usec of the run's cgroup (user + system, all threads and children)" },
+        "wall_us": { "type": "integer", "minimum": 0 },
+        "memory_kib": { "type": "integer", "minimum": 0, "description": "memory.peak of the run's cgroup" },
+        "stdout_b64": { "type": "string", "contentEncoding": "base64" },
+        "stderr_b64": { "type": "string", "contentEncoding": "base64" },
+        "artifacts": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "content_b64", "executable"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$" },
+              "content_b64": { "type": "string", "contentEncoding": "base64" },
+              "executable": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

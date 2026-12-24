@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:tarazy:contracts:v1:run-spec",
+  "title": "RunSpec v1",
+  "description": "One sandboxed execution, sent by judge-worker (or the judge CLI) to sandbox-runner over its Unix socket as a 4-byte big-endian length followed by this JSON. It is the runner's only input. Language-specific ceilings (from the runner's own manifests) are checked in addition to the bounds below.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "language", "stage", "limits"],
+  "properties": {
+    "schema": { "const": "tarazy.run-spec/1" },
+    "language": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.+_-]{0,31}$" },
+    "stage": { "enum": ["compile", "run"] },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cpu_ms", "wall_ms", "memory_kib", "output_kib"],
+      "properties": {
+        "cpu_ms": { "type": "integer", "minimum": 50, "maximum": 60000 },
+        "wall_ms": { "type": "integer", "minimum": 100, "maximum": 120000, "description": "must also be >= cpu_ms (checked by the runner)" },
+        "memory_kib": { "type": "integer", "minimum": 16384, "maximum": 4194304 },
+        "output_kib": { "type": "integer", "minimum": 1, "maximum": 262144, "description": "per stream; for the compile stage also the size of any file the compiler writes is bounded by the runner's disk limit" }
+      }
+    },
+    "files": {
+      "type": "array",
+      "maxItems": 16,
+      "description": "Placed in /work. Names must be unique (checked by the runner). Total decoded size with stdin <= 64 MiB.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "content_b64"],
+        "properties": {
+          "name": { "$ref": "#/$defs/name" },
+          "content_b64": { "type": "string", "contentEncoding": "base64" },
+          "executable": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "stdin_b64": { "type": "string", "contentEncoding": "base64", "default": "" },
+    "artifacts": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "description": "Files to return from /work after a successful compile stage. Not allowed for the run stage.",
+      "items": { "$ref": "#/$defs/name" }
+    }
+  },
+  "if": { "properties": { "stage": { "const": "run" } } },
+  "then": { "properties": { "artifacts": { "maxItems": 0 } } },
+  "$defs": {
+    "name": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$", "description": "one path component, no leading dot" }
+  }
+}

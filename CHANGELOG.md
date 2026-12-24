@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 ### Added
+- Phase 3 sandbox: `sandbox-runner` (Rust) with user/pid/mount/net/ipc/uts/cgroup namespaces, read-only root via
+  `pivot_root`, tmpfs work directory, seccomp allow-lists per language and stage, cgroups v2 limits and accounting,
+  rlimits, clean environment, cleanup after crashes.
+- `judge` command-line tool: `judge run` (compile once, run every test, built-in checkers, verdict priority,
+  near-limit reruns), `judge calibrate`, `judge languages`. Languages: C++20 (GCC 14.2), Python 3.13.
+- Brief 6.5 hostile suite (19 cases), run in CI on x86_64 by the new `judge` job behind `ci-gate`.
+- Contracts `run-spec` and `run-report` with fixtures, checked by PHP, Python and Rust.
 - Phase 2 skeleton: Laravel 13 on PHP 8.6, Inertia 3 + React 19 + TypeScript (strict) + Tailwind 4 with design tokens of direction A.
 - Sign-up, sign-in, e-mail verification, password reset, TOTP two-factor protection with recovery codes (Fortify).
 - Roles student / teacher / administrator, role management page, `tarazy:role` console command; every change audited.

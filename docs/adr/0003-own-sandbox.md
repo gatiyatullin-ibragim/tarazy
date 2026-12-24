@@ -1,6 +1,6 @@
 # ADR-0003: Own sandbox instead of isolate, nsjail, gVisor or Firecracker
 
-- Status: accepted (owner approved phase 0 on 2026-12-24)
+- Status: accepted (owner approved phase 0 on 2026-12-24); implemented in phase 3, hostile suite passing
 - Date: 2026-12-24
 
 ## Context
@@ -20,7 +20,7 @@ limits with exact CPU and memory accounting, whole-tree kill, and cleanup even a
 
 ## Decision
 Build `sandbox-runner` in Rust, keeping it small and auditable. Defence in depth, as layered in
-[security/sandbox.md](../security/sandbox.md) (written in phase 3): user namespace mapped to a per-slot unprivileged host UID,
+[security/sandbox.md](../security/sandbox.md): user namespace mapped to a per-slot unprivileged host UID,
 pid/mount/net/ipc/uts/cgroup namespaces, `pivot_root` into a read-only per-language rootfs, size-limited tmpfs,
 `no_new_privs`, all capabilities dropped, seccomp allow-list per stage, cgroups v2 limits with `cgroup.kill`,
 rlimits, a clean environment and closed descriptors. The hostile suite (brief 6.5) is the acceptance test.

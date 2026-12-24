@@ -24,10 +24,12 @@ jobs:
     uses: ./.github/workflows/contracts.yml
   security:
     uses: ./.github/workflows/security.yml
+  judge:
+    uses: ./.github/workflows/judge.yml
 
   ci-gate:
     if: always()
-    needs: [php, frontend, contracts, security]
+    needs: [php, frontend, contracts, security, judge]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

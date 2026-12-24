@@ -1,0 +1,17 @@
+id = "python3"
+name = "Python 3.13"
+source = "main.py"
+run_needs_source = true
+
+# Syntax check only: a SyntaxError becomes CE instead of a runtime error on the first test.
+[compile]
+argv = ["/usr/bin/python3", "-I", "-B", "-c", "compile(open('main.py', 'rb').read(), 'main.py', 'exec')"]
+profile = "python"
+pids = 4
+max = { cpu_ms = 5000, wall_ms = 10000, memory_kib = 262144, output_kib = 64 }
+
+[run]
+argv = ["/usr/bin/python3", "-I", "-B", "main.py"]
+profile = "python"
+pids = 8
+max = { cpu_ms = 20000, wall_ms = 60000, memory_kib = 2097152, output_kib = 262144 }

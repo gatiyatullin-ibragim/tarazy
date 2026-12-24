@@ -1,0 +1,1 @@
+{"status":"ok","report":{"schema":"tarazy.run-report/1","termination":{"kind":"signaled","signal":31},"oom_killed":false,"pids_limit_hit":false,"output_limit_hit":false,"cpu_us":1520,"wall_us":4830,"memory_kib":512,"stdout_b64":"Mwo=","stderr_b64":"","artifacts":[]}}

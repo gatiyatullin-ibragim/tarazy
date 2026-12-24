@@ -1,0 +1,16 @@
+id = "cpp20-gcc"
+name = "C++20 (GCC 14.2, -O2)"
+source = "main.cpp"
+
+[compile]
+argv = ["/usr/bin/g++", "-std=gnu++20", "-O2", "-pipe", "-o", "main", "main.cpp"]
+profile = "compile"
+artifacts = ["main"]
+pids = 32
+max = { cpu_ms = 10000, wall_ms = 20000, memory_kib = 1048576, output_kib = 64 }
+
+[run]
+argv = ["./main"]
+profile = "native"
+pids = 16
+max = { cpu_ms = 20000, wall_ms = 60000, memory_kib = 2097152, output_kib = 262144 }

@@ -1,0 +1,30 @@
+[package]
+name = "tarazy-judge"
+description = "judge: compile and test a solution through sandbox-runner from the command line; calibrate timing."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "judge"
+path = "src/main.rs"
+
+[features]
+# Brief 6.5 hostile suite; needs the privileged judge container (`make judge-hostile`).
+hostile = []
+
+[dependencies]
+tarazy-runner = { path = "../runner" }
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true
