@@ -21,7 +21,7 @@ Updated at the end of every phase. Each entry: what is missing or weak, the effe
 - **Passkeys** (Fortify 1.45 feature) are switched off: not in the brief's scope; noted in ROADMAP.
 - **Login limit counts successful attempts too:** 5 per minute per account and IP, 30 per minute per IP. A shared
   classroom NAT could reach the per-IP limit during a mass sign-in at contest start; to be measured in phase 8.
-- **CI builds the PHP image without a layer cache**, so the PHP job takes several minutes. Not measured yet.
+- **CI builds the PHP image without a layer cache:** the build step took 2 min 4 s in CI run 51615504624; the whole PHP job took 2 min 13 s in run 51617624953 (issue #9).
 - **Garage** starts in Compose but has no layout, bucket or keys until phase 5 (`make garage-init`).
 
 ## Residual risks by design
