@@ -1,0 +1,12 @@
+# Test-only language: a shell under the compile profile (child processes allowed). It lets the hostile
+# suite check what the run profiles forbid anyway: fork bombs, daemons that outlive the program.
+id = "hostile-sh"
+name = "bash (test only)"
+source = "main.sh"
+run_needs_source = true
+
+[run]
+argv = ["/bin/bash", "main.sh"]
+profile = "compile"
+pids = 32
+max = { cpu_ms = 5000, wall_ms = 10000, memory_kib = 262144, output_kib = 1024 }

@@ -1,0 +1,34 @@
+[package]
+name = "tarazy-runner"
+description = "sandbox-runner: the only privileged process of the judge. Executes one validated RunSpec at a time per CPU slot."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sandbox-runner"
+path = "src/main.rs"
+
+[features]
+# The hostile suite (brief 6.5) needs root, cgroups v2 and the sandbox rootfs, so it runs only inside the
+# privileged judge container: `make judge-hostile`. It is a separate suite, not a skipped one.
+hostile = []
+
+[dependencies]
+tarazy-sys = { path = "../sys" }
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+rand.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

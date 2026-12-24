@@ -1,0 +1,1 @@
+{"schema":"tarazy.run-spec/1","language":"python3","stage":"run","limits":{"cpu_ms":1000,"wall_ms":3000,"memory_kib":8388608,"output_kib":65536}}

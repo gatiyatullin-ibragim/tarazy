@@ -1,6 +1,6 @@
 # Progress
 
-## Current phase: 3 (sandbox and judge CLI), next to start
+## Current phase: 3 (sandbox and judge CLI) done; next is phase 4
 
 Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommended (PLAN.md §5).
 
@@ -48,12 +48,31 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
   `refs/pull/1-4/head` still reach the old commits; the owner accepted that. The owner's e-mail is now private on GitHub.
 - Enabled: secret scanning, push protection, Dependabot alerts, private vulnerability reporting. No self-hosted runners.
 
-### Next: phase 3
-- Sandbox runner and judge CLI (brief §6, §14), starting with the risks R1–R3 checks from PLAN.md.
+### Phase 3 (2026-12-24): sandbox and `judge` CLI
+- Rust 1.100.1 workspace `judge/`: `sys` (every `unsafe`, each with `SAFETY`), `runner` (`sandbox-runner`),
+  `judge` (CLI and pipeline). Layers, seccomp policy, verdict priority, rerun rule: `docs/security/sandbox.md`.
+- Languages: `cpp20-gcc` (g++ 14.2 `-std=gnu++20 -O2`), `python3` (3.13, syntax check as compile stage).
+- Hostile suite (brief 6.5): **19 of 19 pass** on Docker Desktop arm64 (kernel 7.0.14), about 25 s. Each case checks
+  the verdict, no leftover processes, cgroups, directories or mounts, and a concurrent A+B neighbour that stays correct.
+  It includes `kill -9` of the runner mid-run and the restart cleanup.
+- Found by the suite and fixed: init ran with an unmapped uid until it switched to uid 0 inside; `bash` and glibc NSS
+  call `socket` (compile profile now answers `EACCES`); a restarted runner nested a new cgroup hierarchy under
+  `supervisor/` and missed stale runs; EBUSY race enabling controllers; a failed case leaked its neighbour into the
+  next case (test harness); compile log could exceed the 16 KiB contract by the truncation note.
+- Calibration (arm64 VM, 30 × 500 ms): median CPU 486.2 ms, p95 505.5, max 608.6 (one outlier), CV 4.6 %;
+  an earlier quiet series had CV 0.08 %. Raw data in `bench/calibration/`. x86_64 production: not measured.
+- 27 unit/property/contract tests; contracts `run-spec`, `run-report` with 21 fixtures, checked by PHP, Python, Rust.
+- CI job `judge` (x86_64 hosted runner): fmt, clippy `-D warnings`, tests, hostile suite, calibration; behind `ci-gate`.
+  First run: 17/19 on x86_64 (bash calls `getpgrp`, which aarch64 does not have); fixed, then **19/19 on x86_64**
+  (AMD EPYC 9V74, kernel 7.0.0-azure, 28.6 s). CI calibration 20 × 500 ms: median 459.0 ms, max 481.9, CV 1.14 %.
+- Merged as PR #11.
+
+### Next: phase 4
+- End-to-end path: outbox → Redis Streams → `judge-worker` → `sandbox-runner` → results → live updates.
+  Done when `kill -9` of a worker does not lose a submission. Issues #5 (coverage) and #6 (E2E + axe) belong here.
 
 ### Open questions
 - Whether a rented x86_64 VM will be available for phase 8 measurements (asked in phase 8).
 
 ### Not verified yet
 - `make doctor` inside a Lima VM (Lima is not installed on the dev machine).
-- Sandbox prerequisites on the GitHub `ubuntu-24.04` runner (phase 3).

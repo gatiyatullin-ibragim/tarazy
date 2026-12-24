@@ -3,8 +3,9 @@
 An online judge for university programming courses and contests: students submit code, an isolated Rust sandbox
 runs it against hidden tests, and the verdict arrives live.
 
-> **Status: skeleton (phase 2 of 10).** Accounts, two-factor sign-in, roles and the audit log work; problems,
-> the judge and contests do not exist yet. Start with [the plan](docs/PLAN.md) and
+> **Status: phase 3 of 10.** Accounts, two-factor sign-in, roles and the audit log work in the web app. The sandbox
+> and the `judge` command-line tool work and pass the hostile suite; they are not yet connected to the web app
+> (phase 4). Problems and contests do not exist yet. Start with [the plan](docs/PLAN.md) and
 > [the architecture overview](docs/architecture/overview.md). Русская версия: [README.ru.md](README.ru.md).
 
 ## What is interesting here
@@ -28,7 +29,10 @@ The first administrator is made from the console: `docker compose run --rm web p
 
 ## Check your machine for the sandbox
 ```sh
-make doctor
+make doctor          # kernel, cgroups v2, namespaces, seccomp
+make judge-hostile   # brief 6.5 hostile suite against a real sandbox-runner (privileged container)
+make judge-calibrate # timing spread of a reference program on this machine
+make judge-shell     # shell with sandbox-runner running; try: judge run --lang cpp20-gcc --source a.cpp --tests DIR
 ```
 The sandbox needs Linux with cgroups v2. On macOS the check runs in a Lima VM or a privileged Docker container;
 see [scripts/doctor/README.md](scripts/doctor/README.md).
@@ -40,6 +44,8 @@ see [scripts/doctor/README.md](scripts/doctor/README.md).
 | [docs/architecture/](docs/architecture/) | C4 overview, submission flow, data model, failure modes |
 | [docs/adr/](docs/adr/) | architecture decision records |
 | [docs/security/threat-model.md](docs/security/threat-model.md) | STRIDE threat model and residual risks |
+| [docs/security/sandbox.md](docs/security/sandbox.md) | sandbox layers, seccomp policy, verdict priority, hostile suite |
+| [docs/performance/measurement.md](docs/performance/measurement.md) | how time and memory are measured, calibration data, SMT/turbo/VM effects |
 | [contracts/](contracts/) | JSON Schemas for PHP↔Rust messages, with fixtures both sides test against |
 | [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | what is missing or weak, stated plainly |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | how to work on it, how to report a vulnerability |

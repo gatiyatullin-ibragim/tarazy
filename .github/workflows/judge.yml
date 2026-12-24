@@ -1,0 +1,42 @@
+# Rust judge: format, lints, unit and contract tests, then the brief 6.5 hostile suite against a real
+# sandbox-runner. GitHub-hosted x86_64 runners only, never a self-hosted runner on a public repository.
+# This job is also the only place where the x86_64 seccomp lists are exercised.
+name: judge
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine
+        run: |
+          uname -a
+          nproc
+          stat -fc %T /sys/fs/cgroup
+      - name: Build the judge image
+        run: docker build -t tarazy-judge:dev judge
+      - name: rustfmt and clippy
+        timeout-minutes: 10
+        run: judge/scripts/dev.sh sh -c 'cargo fmt --all --check && cargo clippy --locked --all-targets --all-features -- -D warnings'
+      - name: Unit, property and contract tests
+        timeout-minutes: 10
+        run: judge/scripts/dev.sh cargo test --locked --workspace
+      - name: Hostile suite (brief 6.5)
+        timeout-minutes: 10
+        env:
+          TARAZY_TEST_LANGUAGES: "1"
+        run: >-
+          judge/scripts/dev.sh --privileged scripts/in-container.sh
+          cargo test --release --locked -p tarazy-judge --features hostile --test hostile -- --test-threads=1
+      - name: Calibration (informative; hosted runners are shared VMs)
+        timeout-minutes: 5
+        run: judge/scripts/dev.sh --privileged scripts/in-container.sh judge --languages /etc/tarazy/languages calibrate --runs 20

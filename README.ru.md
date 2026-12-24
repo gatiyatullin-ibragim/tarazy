@@ -3,8 +3,9 @@
 Онлайн-судья для университетских курсов и контестов по программированию: студент отправляет код, изолированная
 песочница на Rust запускает его на скрытых тестах, вердикт приходит в реальном времени.
 
-> **Состояние: каркас (фаза 2 из 10).** Работают аккаунты, вход с двухфакторной защитой, роли и журнал действий;
-> задач, судьи и контестов пока нет. Начните с [плана](docs/PLAN.md) и [обзора архитектуры](docs/architecture/overview.md).
+> **Состояние: фаза 3 из 10.** В веб-приложении работают аккаунты, вход с двухфакторной защитой, роли и журнал
+> действий. Песочница и консольный `judge` работают и проходят набор враждебных тестов; с веб-приложением они
+> соединятся в фазе 4. Задач и контестов пока нет. Начните с [плана](docs/PLAN.md) и [обзора архитектуры](docs/architecture/overview.md).
 > Техническая документация написана на английском. English: [README.md](README.md).
 
 ## Что здесь интересного
@@ -28,7 +29,10 @@ make test    # Pest: unit, контракты, архитектура, feature (
 
 ## Проверка машины для песочницы
 ```sh
-make doctor
+make doctor          # ядро, cgroups v2, пространства имён, seccomp
+make judge-hostile   # враждебный набор из п. 6.5 брифа против настоящего sandbox-runner (привилегированный контейнер)
+make judge-calibrate # разброс времени эталонной программы на этой машине
+make judge-shell     # оболочка с запущенным sandbox-runner; например: judge run --lang cpp20-gcc --source a.cpp --tests DIR
 ```
 Песочнице нужен Linux с cgroups v2. На macOS проверка идёт в Lima VM или в привилегированном контейнере Docker,
 подробнее в [scripts/doctor/README.md](scripts/doctor/README.md).
@@ -40,6 +44,8 @@ make doctor
 | [docs/architecture/](docs/architecture/) | C4, путь посылки, модель данных, сценарии отказов |
 | [docs/adr/](docs/adr/) | архитектурные решения |
 | [docs/security/threat-model.md](docs/security/threat-model.md) | модель угроз STRIDE и остаточные риски |
+| [docs/security/sandbox.md](docs/security/sandbox.md) | слои песочницы, seccomp, приоритет вердиктов, враждебный набор |
+| [docs/performance/measurement.md](docs/performance/measurement.md) | как измеряются время и память, данные калибровки, влияние SMT, турбо и виртуализации |
 | [contracts/](contracts/) | JSON Schema сообщений PHP↔Rust и общие примеры для тестов обеих сторон |
 | [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | что не сделано или сделано слабо |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | как участвовать, как сообщить об уязвимости |

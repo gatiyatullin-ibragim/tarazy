@@ -24,6 +24,28 @@ Updated at the end of every phase. Each entry: what is missing or weak, the effe
 - **CI builds the PHP image without a layer cache:** the build step took 2 min 4 s in CI run 51615504624; the whole PHP job took 2 min 13 s in run 51617624953 (issue #9).
 - **Garage** starts in Compose but has no layout, bucket or keys until phase 5 (`make garage-init`).
 
+## Phase 3
+- **x86_64 seccomp lists are checked only by CI.** The lists come from aarch64 `strace` plus the x86_64 legacy
+  variants. The hostile suite passes on the GitHub x86_64 runner (19/19; its first run found a missing `getpgrp`),
+  but there is no local x86_64 machine, and production-like hardware is not measured.
+- **No coverage-guided fuzzing.** `RunSpec` parsing and validation are covered by proptest properties (random
+  input never panics; accepted specs satisfy every bound), not by `cargo fuzz` (it needs a nightly toolchain).
+- **The seccomp lists have not been diffed against nsjail's or Docker's default profile** call by call. The risk:
+  an allowed call with a known kernel bug. Planned review before the first release.
+- **Fallback tunnel devices inside a container.** In the development and CI container the runner cannot set
+  `net.core.fb_tunnels_only_for_init_net=2` (it exists only in the initial network namespace), so sandboxes there see
+  down `tunl0`, `gre0`, … next to `lo`. They cannot be brought up (no `CAP_NET_ADMIN`, `socket` is SV). On the judge
+  VM the runner sets the sysctl itself.
+- **Checkers are built in only** (`exact`, `tokens`, `float:<eps>`). Teacher-written checkers arrive in phase 5; they
+  will run in the sandbox with their own profile, because the brief treats them as hostile too.
+- **Interactive problems are not supported** (one stdin file, one stdout file per run).
+- **Calibration exists for the arm64 development VM and one GitHub x86_64 runner only** (shared VMs, both noisy).
+  The production VM is not measured (phase 8/10). SMT and memory-bandwidth interference are not measured.
+- **Languages:** C++20 (GCC 14.2) and Python 3.13 only, from Debian trixie packages. More languages are a manifest
+  plus seccomp profile each; not in scope now.
+- **The runner reaps finished handlers only when a new connection arrives**, so a finished handler stays a zombie
+  until then (bounded by `max_pending`). Harmless, but visible in `ps`.
+
 ## Residual risks by design
 - Sandbox isolation shares the host kernel (ADR-0003, threat model residual risk 1).
 - A compromised judge host can report false verdicts for jobs it receives (threat model residual risk 2).

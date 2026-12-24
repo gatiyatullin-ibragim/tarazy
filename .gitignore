@@ -36,3 +36,6 @@ node_modules/
 /playwright-report/
 /test-results/
 coverage/
+
+# judge: local smoke data and logs
+/judge/.smoke/

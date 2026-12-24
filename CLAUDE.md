@@ -26,12 +26,15 @@ Working notes for any Claude Code session on this repository. Read this, then `P
 | `make test` / `make lint` / `make fix` | Pest + frontend build / Pint, Larastan 9, ESLint / apply fixes | phase 2 |
 | `make seed` | fictional demo accounts, password `DEMO_PASSWORD` from `.env` | phase 2 |
 | `docker compose run --rm web php artisan tarazy:role <email> <role> [--revoke]` | grant or revoke a role (audited as console) | phase 2 |
+| `make judge-lint` / `make judge-test` | rustfmt + clippy `-D warnings` / judge unit, property, contract tests | phase 3 |
+| `make judge-hostile` | brief 6.5 hostile suite against a real `sandbox-runner` in a privileged container | phase 3 |
+| `make judge-calibrate` / `make judge-shell` | timing spread (`RUNS=30`) / shell with the runner up, `judge run …` | phase 3 |
 
 ## Layout (target; directories appear in the phase noted)
 | Path | Contents | Phase |
 |---|---|---|
 | `web/` | Laravel 13 app; modules in `web/app/Modules/<Name>` with a public `Contracts/` namespace | 2 |
-| `judge/` | Rust workspace: `worker`, `runner`, `similarity`, `sys` (all `unsafe`), `languages/*.toml` | 3 |
+| `judge/` | Rust workspace: `sys` (all `unsafe`), `runner` (`sandbox-runner`), `judge` (CLI + pipeline); `worker` (4), `similarity` (7); `languages/*.toml` | 3 |
 | `contracts/v1/` | JSON Schemas + shared fixtures for PHP↔Rust messages | 0 (draft), 2 |
 | `deploy/` | Compose files, Caddy, systemd units, Grafana dashboards, alert rules | 2, 8 |
 | `bench/` | k6 scenarios, chaos scripts, chart generation | 8 |
@@ -56,3 +59,8 @@ A module never touches another module's tables.
   must wait or use different demo accounts.
 - The sandbox needs Linux: Lima VM (`scripts/doctor/lima.yaml`) or a privileged Docker Desktop container.
   arm64 timings are not comparable with x86_64 production.
+- Judge containers: `judge/scripts/dev.sh [--privileged] <cmd>`; `scripts/in-container.sh` starts the runner first.
+  Cargo caches live in the volumes `tarazy-cargo-registry` and `tarazy-cargo-target`.
+- Seccomp denials show in `dmesg` as `audit: type=1326 … syscall=N` (inside the privileged container). aarch64 and
+  x86_64 numbers differ; the x86_64 lists are exercised only by the CI `judge` job.
+- Hostile tests run with `--test-threads=1`: the leftover checks assume only the test's own runs exist.
