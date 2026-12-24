@@ -1,0 +1,14 @@
+name: Bug
+description: Something does not work as documented
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Steps, what you expected, what you saw. }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Version or commit, placeholder: "e.g. 3f2a1c0" }
+  - type: textarea
+    id: logs
+    attributes: { label: Logs, description: Remove secrets and personal data before pasting., render: text }

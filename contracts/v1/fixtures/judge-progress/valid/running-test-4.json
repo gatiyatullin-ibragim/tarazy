@@ -1,0 +1,16 @@
+{
+  "schema": "tarazy.judge-progress/1",
+  "submission_id": "01J9ZQ4V8K3M5N7P9R1S3T5V7W",
+  "attempt_no": 1,
+  "seq": 5,
+  "stage": "running",
+  "test": {
+    "ordinal": 4,
+    "verdict": "OK",
+    "cpu_ms": 512,
+    "wall_ms": 530,
+    "memory_kib": 4100
+  },
+  "tests_total": 40,
+  "at": "2026-12-24T09:15:02Z"
+}

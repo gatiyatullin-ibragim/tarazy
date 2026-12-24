@@ -1,0 +1,52 @@
+{
+  "schema": "tarazy.judge-result/1",
+  "submission_id": "01J9ZQ4V8K3M5N7P9R1S3T5V7W",
+  "attempt_no": 1,
+  "status": "failed",
+  "verdict": "TLE",
+  "score": 0,
+  "tests": [
+    {
+      "ordinal": 1,
+      "verdict": "OK",
+      "cpu_ms": 127,
+      "wall_ms": 138,
+      "memory_kib": 4120,
+      "exit_code": 0,
+      "signal": null,
+      "reruns": 0
+    },
+    {
+      "ordinal": 2,
+      "verdict": "OK",
+      "cpu_ms": 134,
+      "wall_ms": 145,
+      "memory_kib": 4120,
+      "exit_code": 0,
+      "signal": null,
+      "reruns": 0
+    },
+    {
+      "ordinal": 3,
+      "verdict": "OK",
+      "cpu_ms": 141,
+      "wall_ms": 152,
+      "memory_kib": 4120,
+      "exit_code": 0,
+      "signal": null,
+      "reruns": 0
+    },
+    {
+      "ordinal": 4,
+      "verdict": "TLE",
+      "cpu_ms": 1000,
+      "wall_ms": 1012,
+      "memory_kib": 4200,
+      "exit_code": null,
+      "signal": 9,
+      "reruns": 2
+    }
+  ],
+  "worker_id": "judge-dev-1/worker-0",
+  "finished_at": "2026-12-24T09:15:03Z"
+}

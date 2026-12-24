@@ -1,0 +1,11 @@
+{
+  "schema": "tarazy.judge-result/1",
+  "submission_id": "01J9ZQ4V8K3M5N7P9R1S3T5V7W",
+  "attempt_no": 1,
+  "status": "judged",
+  "verdict": "CE",
+  "tests": [],
+  "worker_id": "judge-dev-1/worker-0",
+  "finished_at": "2026-12-24T09:15:03Z",
+  "compile_log": "main.cpp:1:1: error: expected unqualified-id"
+}

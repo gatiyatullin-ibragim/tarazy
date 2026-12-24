@@ -1,0 +1,69 @@
+/* Design direction A «Прибор» (ADR-0012). Tokens are CSS variables; Tailwind utilities read them through @theme. */
+@import "tailwindcss";
+
+@source "../js";
+@source "../views";
+
+@font-face { font-family: "Geologica"; src: url("../fonts/Geologica.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("../fonts/GeistMono.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+:root {
+  color-scheme: light;
+  --bg: #F5F7F8; --surface: #FFFFFF; --ink: #11161D; --ink-2: #56616E; --line: #D5DBE1; --line-2: #E8ECEF;
+  --brass: #B08430; /* ticks, graduations and the active mark only: 3.2:1 on --bg, never small text */
+  --brass-wash: #F1E8D6;
+  --ok: #1D7A4B; --wa: #C0392B; --tle: #2D5BC6; --mle: #7A3EA5; --re: #9C4A1E; --ce: #6E6420; --ole: #0E7A84; --sv: #8E2D5B; --ie: #56616E;
+  --pending: #C3CBD3; --focus: #2D5BC6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    color-scheme: dark;
+    --bg: #0C1014; --surface: #12181E; --ink: #E6EAEE; --ink-2: #97A3AF; --line: #28313A; --line-2: #1A2128;
+    --brass: #D2A453; --brass-wash: #2B2418;
+    --ok: #52C28D; --wa: #F07A6C; --tle: #86A6FF; --mle: #C493EC; --re: #E99863; --ce: #D3C66A; --ole: #55CBD4; --sv: #EC86B5; --ie: #97A3AF;
+    --pending: #36404A; --focus: #86A6FF;
+  }
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #0C1014; --surface: #12181E; --ink: #E6EAEE; --ink-2: #97A3AF; --line: #28313A; --line-2: #1A2128;
+  --brass: #D2A453; --brass-wash: #2B2418;
+  --ok: #52C28D; --wa: #F07A6C; --tle: #86A6FF; --mle: #C493EC; --re: #E99863; --ce: #D3C66A; --ole: #55CBD4; --sv: #EC86B5; --ie: #97A3AF;
+  --pending: #36404A; --focus: #86A6FF;
+}
+
+@theme inline {
+  --font-sans: "Geologica", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-brass: var(--brass);
+  --color-brass-wash: var(--brass-wash);
+  --color-focus: var(--focus);
+  --color-ok: var(--ok);
+  --color-wa: var(--wa);
+  --color-tle: var(--tle);
+  --color-mle: var(--mle);
+  --color-re: var(--re);
+  --color-ce: var(--ce);
+  --color-ole: var(--ole);
+  --color-sv: var(--sv);
+  --color-ie: var(--ie);
+  --color-pending: var(--pending);
+}
+
+@layer base {
+  * { min-width: 0; }
+  html { font-family: var(--font-sans); }
+  body { background: var(--bg); color: var(--ink); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+}
+
+@utility num { font-variant-numeric: tabular-nums; }

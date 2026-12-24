@@ -1,6 +1,6 @@
 # Progress
 
-## Current phase: 1 (design directions)
+## Current phase: 2 (skeleton), waiting for the owner: consent to make the repository public
 
 Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommended (PLAN.md §5).
 
@@ -24,8 +24,23 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
 - Screenshots in `docs/design/phase-1/screens/` taken with Playwright 1.66.1 in Docker.
 - Recommendation: A, with B's one-sentence summary and C's wall-time and limit-share columns.
 
-### Next: phase 2 (skeleton)
-- Compose stack, CI, sign-up/login/2FA, roles, design tokens of direction A, contract fixtures.
+### Phase 2 (2026-12-24): skeleton
+- PHP 8.6.1 image (phpredis from a pinned tarball, mbstring, no pecl), Laravel 13.49, Fortify, Inertia 3, React 19,
+  TypeScript 6.0.3 strict, Tailwind 4 with direction A tokens and local fonts.
+- Modules `Identity` and `Audit` with public `Contracts`; Pest architecture test for the allowed edges.
+- Sign-up, sign-in, e-mail verification, password reset, TOTP 2FA with recovery codes, password confirmation for
+  security settings; roles with audited grant/revoke; `tarazy:role` for the first administrator.
+- Append-only `audit_log` (PostgreSQL triggers), citext e-mail, CHECK constraints, random 26-char public ids.
+- CSP with nonces, no `unsafe-inline`; ru and en strings, kk wired with English fallback; light and dark theme.
+- `make up` from a clean clone: PostgreSQL 18.7, Valkey 9.2.2, Garage 2.6.0, Mailpit 1.35.1, Caddy 2.11.9, PHP-FPM.
+- Contracts v1: job, result, progress, 25 fixtures; checked by PHP (opis) and Python (check-jsonschema).
+- CI: php, frontend, contracts, security (gitleaks, composer/npm audit, actionlint) → required `ci-gate`.
+  Actions pinned by SHA, `contents: read`. Dependabot weekly, grouped.
+- Checked: 88 Pest tests, Larastan level 9, Pint, tsc, ESLint, both contract validators, actionlint;
+  pages by hand in Playwright (light, dark, 390 px).
+
+### Next
+- Owner's consent to make the repository public (history scanned for secrets first), then phase 3: sandbox and judge CLI.
 
 ### Open questions
 - Whether a rented x86_64 VM will be available for phase 8 measurements (asked in phase 8).

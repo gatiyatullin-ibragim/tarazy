@@ -12,3 +12,4 @@ Each item says why it is out and what would bring it in. None of it is promised.
 | Forum | clarifications to the jury cover contests; courses have their own channels | requested by teachers for practice discussions |
 | AI hints | changes what a contest measures; a policy decision for teachers, not a feature | a course explicitly wants it and defines the rules |
 | University single sign-on | needs an agreement with university IT | the university provides an identity provider and approves the integration |
+| Passkeys (WebAuthn) | Fortify supports them, but the brief asks for password + TOTP; another credential type is more to secure and support | owner asks for it, or the university requires phishing-resistant sign-in |
