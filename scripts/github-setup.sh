@@ -107,9 +107,11 @@ else gh api -X POST "repos/$FULL/rulesets" --input - <<<"$ruleset" >/dev/null; f
 if [ "${1:-}" = "--public" ]; then
   visibility="$(gh api "repos/$FULL" --jq .visibility)"
   [ "$visibility" = public ] || { echo "repository is $visibility; --public applies only after it was opened" >&2; exit 1; }
-  gh api -X PATCH "repos/$FULL" \
-    -f 'security_and_analysis[secret_scanning][status]=enabled' \
-    -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled' >/dev/null
+  # Nested objects must be sent as JSON: with -f the API accepted the call but left both features disabled.
+  echo '{"security_and_analysis":{"secret_scanning":{"status":"enabled"},"secret_scanning_push_protection":{"status":"enabled"}}}' |
+    gh api -X PATCH "repos/$FULL" --input - >/dev/null
+  scanning="$(gh api "repos/$FULL" --jq .security_and_analysis.secret_scanning.status)"
+  [ "$scanning" = enabled ] || { echo "secret scanning is $scanning after the update" >&2; exit 1; }
   gh api -X PUT "repos/$FULL/vulnerability-alerts" >/dev/null
   gh api -X PUT "repos/$FULL/private-vulnerability-reporting" >/dev/null
 fi

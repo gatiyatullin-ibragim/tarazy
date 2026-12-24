@@ -1,6 +1,6 @@
 # Progress
 
-## Current phase: 2 (skeleton), waiting for the owner: consent to make the repository public
+## Current phase: 3 (sandbox and judge CLI), next to start
 
 Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommended (PLAN.md §5).
 
@@ -39,8 +39,17 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
 - Checked: 88 Pest tests, Larastan level 9, Pint, tsc, ESLint, both contract validators, actionlint;
   pages by hand in Playwright (light, dark, 390 px).
 
-### Next
-- Owner's consent to make the repository public (history scanned for secrets first), then phase 3: sandbox and judge CLI.
+- Merged as PR #4. Gaps tracked in issues #5–#9 and `docs/KNOWN_LIMITATIONS.md`.
+
+### Repository made public (2026-12-24, owner's consent)
+- gitleaks 8.30.1 over the full history: no leaks; `.env` was never committed.
+- Merge commits #1–#4 carried the owner's university e-mail (GitHub web merge). They were rewritten on `main` to the
+  noreply address (content, messages and dates unchanged; ruleset disabled for the force-push only). GitHub's
+  `refs/pull/1-4/head` still reach the old commits; the owner accepted that. The owner's e-mail is now private on GitHub.
+- Enabled: secret scanning, push protection, Dependabot alerts, private vulnerability reporting. No self-hosted runners.
+
+### Next: phase 3
+- Sandbox runner and judge CLI (brief §6, §14), starting with the risks R1–R3 checks from PLAN.md.
 
 ### Open questions
 - Whether a rented x86_64 VM will be available for phase 8 measurements (asked in phase 8).
