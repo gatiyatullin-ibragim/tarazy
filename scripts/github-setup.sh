@@ -2,8 +2,8 @@
 # Idempotent GitHub repository setup for Tarazy (brief §13.1).
 # Safe to re-run: creates what is missing, updates what differs, never touches other repositories.
 #
-#   scripts/github-setup.sh            # repo settings, labels, milestones
-#   scripts/github-setup.sh --public   # additionally: branch ruleset and security features (only after the owner agreed)
+#   scripts/github-setup.sh            # repo settings, labels, milestones, ruleset for main
+#   scripts/github-setup.sh --public   # additionally: security features free only for public repos (after the owner agreed)
 set -euo pipefail
 
 OWNER="gatiyatullin-ibragim"
@@ -83,6 +83,26 @@ for m in "${MILESTONES[@]}"; do
   grep -qxF "$title" <<<"$existing_ms" || gh api -X POST "repos/$FULL/milestones" -f title="$title" -f description="$desc" >/dev/null
 done
 
+# ------------------------------------------------------------------ ruleset for main
+# No deletion, no force push, linear history, changes only through PRs merged by squash, 0 approvals
+# (one developer: no fake reviewers). The required check "ci-gate" is added once the workflow that
+# reports it exists; requiring a check that never reports would block every merge.
+checks='[]'
+[ -f .github/workflows/ci-gate.yml ] && checks='[{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":true,"required_status_checks":[{"context":"ci-gate"}]}}]'
+ruleset="$(jq -n --argjson checks "$checks" '{
+  name: "main-protection", target: "branch", enforcement: "active",
+  conditions: { ref_name: { include: ["~DEFAULT_BRANCH"], exclude: [] } },
+  rules: ([
+    { type: "deletion" }, { type: "non_fast_forward" }, { type: "required_linear_history" },
+    { type: "pull_request", parameters: {
+        required_approving_review_count: 0, dismiss_stale_reviews_on_push: false,
+        require_code_owner_review: false, require_last_push_approval: false,
+        required_review_thread_resolution: false, allowed_merge_methods: ["squash"] } }
+  ] + $checks) }')"
+rs_id="$(gh api "repos/$FULL/rulesets" --jq '.[] | select(.name=="main-protection") | .id')"
+if [ -n "$rs_id" ]; then gh api -X PUT "repos/$FULL/rulesets/$rs_id" --input - <<<"$ruleset" >/dev/null
+else gh api -X POST "repos/$FULL/rulesets" --input - <<<"$ruleset" >/dev/null; fi
+
 # ------------------------------------------------------------------ public-only features
 if [ "${1:-}" = "--public" ]; then
   visibility="$(gh api "repos/$FULL" --jq .visibility)"
@@ -92,29 +112,6 @@ if [ "${1:-}" = "--public" ]; then
     -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled' >/dev/null
   gh api -X PUT "repos/$FULL/vulnerability-alerts" >/dev/null
   gh api -X PUT "repos/$FULL/private-vulnerability-reporting" >/dev/null
-  # Ruleset for main: required status check "ci-gate", linear history, no force push, no deletion, 0 approvals.
-  if ! gh api "repos/$FULL/rulesets" --jq '.[].name' | grep -qx main-protection; then
-    gh api -X POST "repos/$FULL/rulesets" --input - >/dev/null <<'JSON'
-{
-  "name": "main-protection",
-  "target": "branch",
-  "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["~DEFAULT_BRANCH"], "exclude": [] } },
-  "rules": [
-    { "type": "deletion" },
-    { "type": "non_fast_forward" },
-    { "type": "required_linear_history" },
-    { "type": "pull_request", "parameters": {
-        "required_approving_review_count": 0, "dismiss_stale_reviews_on_push": false,
-        "require_code_owner_review": false, "require_last_push_approval": false,
-        "required_review_thread_resolution": false, "allowed_merge_methods": ["squash"] } },
-    { "type": "required_status_checks", "parameters": {
-        "strict_required_status_checks_policy": true,
-        "required_status_checks": [ { "context": "ci-gate" } ] } }
-  ]
-}
-JSON
-  fi
 fi
 
 echo "github-setup: $FULL configured ($(gh api "repos/$FULL" --jq .visibility))"
