@@ -1,6 +1,6 @@
 # ADR-0003: Own sandbox instead of isolate, nsjail, gVisor or Firecracker
 
-- Status: proposed
+- Status: accepted (owner approved phase 0 on 2026-12-24)
 - Date: 2026-12-24
 
 ## Context

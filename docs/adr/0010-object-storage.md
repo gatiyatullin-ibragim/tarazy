@@ -1,6 +1,6 @@
 # ADR-0010: Object storage for test files
 
-- Status: proposed (needs the owner's choice, see PLAN.md)
+- Status: accepted (owner approved phase 0 on 2026-12-24)
 - Date: 2026-12-24
 
 ## Context
@@ -17,7 +17,7 @@ been archived (moved to the commercial AIStor product), so it is not a supported
 | **RustFS** | Apache-2.0 | closest MinIO drop-in | young; reviewers recommend it for pilots only |
 | **Cloud S3** (any provider) | n/a | zero operations | monthly cost, external dependency, data leaves the university |
 
-## Decision (proposed)
+## Decision
 Garage in development and production, accessed only through the S3 API so that any S3-compatible service can
 replace it. We run it unmodified, so AGPL obligations do not reach our code. Two keys: `web-rw` on the web VM,
 `judge-ro` on the judge VM. Content-addressed keys `tests/<sha256>`; the judge verifies the hash after download.

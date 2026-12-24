@@ -1,6 +1,6 @@
 # ADR-0002: Separate judge in Rust
 
-- Status: proposed
+- Status: accepted (owner approved phase 0 on 2026-12-24)
 - Date: 2026-12-24
 
 ## Context

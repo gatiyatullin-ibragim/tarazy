@@ -1,6 +1,6 @@
 # ADR-0007: Scoreboard as incrementally maintained cells
 
-- Status: proposed
+- Status: accepted (owner approved phase 0 on 2026-12-24)
 - Date: 2026-12-24
 
 ## Context

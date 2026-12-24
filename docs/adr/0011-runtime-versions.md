@@ -1,6 +1,6 @@
 # ADR-0011: Runtime versions and the upgrade rule
 
-- Status: proposed (two choices need the owner, see PLAN.md)
+- Status: accepted (owner approved phase 0 on 2026-12-24)
 - Date: 2026-12-24
 
 ## Context
@@ -23,7 +23,7 @@ Checked on 2026-12-24 against php.net, static.rust-lang.org, nodejs.org, Packagi
 | Front end | React 19.3.1, TypeScript 7.1.2, Tailwind 4.3.5, Vite 8.4.6, @inertiajs/react 3.12.0, CodeMirror 6 | |
 | Rust crates | tokio 1.55, axum 0.8.9, redis 1.8.5, aws-sdk-s3 1.167 | pinned via `Cargo.lock` |
 
-## Decision (proposed)
+## Decision
 - **PHP 8.6** (current stable). Fallback to 8.5 if a required extension (`redis`, `pcov`) has no 8.6 build in phase 2;
   the fallback is recorded here if used.
 - **PostgreSQL 18.7**, not 19.0: a `.0` major has the least field exposure, and a later major upgrade is a planned

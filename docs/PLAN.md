@@ -64,9 +64,9 @@ Secondary risks: PHP 8.6 is five weeks old (fallback 8.5, ADR-0011); the project
 are cut so each ends in something usable; anything cut goes to `KNOWN_LIMITATIONS.md`); arm64 development hides
 x86_64-only issues in seccomp profiles (syscall tables differ per architecture; the CI runner is x86_64).
 
-## 5. Decisions needed from the owner
+## 5. Decisions (answered by the owner on 2026-12-24: all recommendations accepted)
 
-| # | Decision | Recommendation | Why it is yours |
+| # | Decision | Accepted choice | Why it was the owner's call |
 |---|---|---|---|
 | D1 | PHP 8.6 or 8.5 | 8.6.1, falling back to 8.5 only if an extension blocks it | runtime choice for the project's life |
 | D2 | PostgreSQL 18.7 or 19.0 | 18.7 now, 19 after 19.2 | upgrade cost later vs newest features now |

@@ -3,7 +3,7 @@
 Working notes for any Claude Code session on this repository. Read this, then `PROGRESS.md`, then the brief.
 
 - **Brief (the full specification):** [docs/product/brief.md](docs/product/brief.md). Russian. It wins over this file.
-- **Plan, ambiguities, risks, open decisions:** [docs/PLAN.md](docs/PLAN.md)
+- **Plan, ambiguities, risks, decisions (D1–D7 accepted 2026-12-24):** [docs/PLAN.md](docs/PLAN.md)
 - **State of work:** [PROGRESS.md](PROGRESS.md), updated at the end of every working session.
 
 ## Rules that are easy to forget

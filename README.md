@@ -30,3 +30,6 @@ see [scripts/doctor/README.md](scripts/doctor/README.md).
 | [docs/adr/](docs/adr/) | architecture decision records |
 | [docs/security/threat-model.md](docs/security/threat-model.md) | STRIDE threat model and residual risks |
 | [contracts/](contracts/) | JSON Schemas for PHP↔Rust messages |
+
+## Licence
+[Apache-2.0](LICENSE).
