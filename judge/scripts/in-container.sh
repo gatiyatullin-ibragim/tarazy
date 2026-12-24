@@ -34,5 +34,11 @@ status=0
 "$@" || status=$?
 kill "$runner" 2>/dev/null || true
 wait "$runner" 2>/dev/null || true
-if [ "$status" -ne 0 ]; then echo "--- sandbox-runner log" >&2; tail -n 50 /var/log/sandbox-runner.log >&2; fi
+if [ "$status" -ne 0 ]; then
+  echo "--- sandbox-runner log" >&2
+  tail -n 50 /var/log/sandbox-runner.log >&2
+  # Seccomp kills are audited by the kernel (type=1326) with the syscall number of this architecture.
+  echo "--- seccomp denials (dmesg)" >&2
+  dmesg 2>/dev/null | grep 'type=1326' | grep -o 'comm=.*syscall=[0-9]*' | sort | uniq -c >&2 || true
+fi
 exit "$status"
