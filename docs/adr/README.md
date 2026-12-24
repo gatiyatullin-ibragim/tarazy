@@ -5,16 +5,16 @@ which the decision should be revisited. Status values: `proposed` (phase 0 draft
 
 | # | Decision | Status |
 |---|---|---|
-| [0001](0001-modular-monolith.md) | Modular monolith for business logic | proposed |
-| [0002](0002-rust-judge.md) | Separate judge in Rust | proposed |
-| [0003](0003-own-sandbox.md) | Own sandbox instead of isolate, nsjail, gVisor or Firecracker | proposed |
-| [0004](0004-redis-streams.md) | Redis Streams instead of RabbitMQ or Kafka | proposed |
-| [0005](0005-transactional-outbox.md) | Transactional outbox | proposed |
-| [0006](0006-delivery-idempotency.md) | At-least-once delivery, exactly-once effect, fencing | proposed |
-| [0007](0007-scoreboard-storage.md) | Scoreboard as incrementally maintained cells | proposed |
-| [0008](0008-inertia.md) | Inertia instead of a separate SPA | proposed |
-| [0009](0009-no-laravel-rust.md) | Not using Laravel Rust | proposed |
-| [0010](0010-object-storage.md) | Object storage for test files | proposed |
-| [0011](0011-runtime-versions.md) | Runtime versions and the upgrade rule | proposed |
+| [0001](0001-modular-monolith.md) | Modular monolith for business logic | accepted |
+| [0002](0002-rust-judge.md) | Separate judge in Rust | accepted |
+| [0003](0003-own-sandbox.md) | Own sandbox instead of isolate, nsjail, gVisor or Firecracker | accepted |
+| [0004](0004-redis-streams.md) | Redis Streams instead of RabbitMQ or Kafka | accepted |
+| [0005](0005-transactional-outbox.md) | Transactional outbox | accepted |
+| [0006](0006-delivery-idempotency.md) | At-least-once delivery, exactly-once effect, fencing | accepted |
+| [0007](0007-scoreboard-storage.md) | Scoreboard as incrementally maintained cells | accepted |
+| [0008](0008-inertia.md) | Inertia instead of a separate SPA | accepted |
+| [0009](0009-no-laravel-rust.md) | Not using Laravel Rust | accepted |
+| [0010](0010-object-storage.md) | Object storage for test files | accepted |
+| [0011](0011-runtime-versions.md) | Runtime versions and the upgrade rule | accepted |
 
 Template: [0000-template.md](0000-template.md).
