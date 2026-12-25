@@ -276,7 +276,7 @@
 |---|---|
 | `web/app/Modules/Submissions/Services/ResultApplier.php` | блокировка строки, fencing, дубль, `afterCommit` для broadcast |
 | `judge/crates/worker/src/lib.rs` | порядок чтения: свои pending → XAUTOCLAIM → новые; heartbeat; dead letter после 3 доставок |
-| `scripts/chaos/kill.sh` | что именно считается «не потеряли»: все OK, по одной попытке, по 10 строк тестов, сверка равна нулю |
+| `scripts/chaos/kill.sh` | что именно считается «не потеряли»: все OK, по одной попытке, по строке на каждый тест версии, сверка равна нулю |
 
 ### Десять вопросов
 1. **Что произойдёт при `kill -9` воркера посреди проверки?** Задание остаётся в pending. После рестарта воркер с тем же
