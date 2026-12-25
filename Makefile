@@ -10,7 +10,7 @@ JUDGE := judge/scripts/dev.sh
 HOSTILE := cargo test --release --locked -p tarazy-judge --features hostile --test hostile -- --test-threads=1
 RUNS ?= 30
 
-.PHONY: help doctor up down reset deps assets migrate seed hot test test-php test-front lint fix logs sh \
+.PHONY: help doctor up down reset deps assets migrate seed demo-check hot test test-php test-front lint fix logs sh \
 	judge-image judge-lint judge-test judge-hostile judge-calibrate judge-shell e2e chaos reconcile coverage
 
 help: ## List targets
@@ -95,6 +95,9 @@ judge-calibrate: judge-image ## Timing spread of a CPU-bound reference (RUNS=30)
 
 judge-shell: judge-image ## Shell in a privileged judge container with sandbox-runner running
 	$(JUDGE) --privileged scripts/in-container.sh bash
+
+demo-check: ## Package check of every demo problem through the running judges
+	docker compose exec -T web php artisan tarazy:demo-check demo-admin@example.test
 
 e2e: ## Browser suite (Playwright + axe) against the running stack
 	scripts/e2e.sh

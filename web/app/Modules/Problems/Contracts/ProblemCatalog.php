@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Modules\Problems\Contracts;
 
-/** What other modules (Submissions, later Contests) may ask about problems. */
 interface ProblemCatalog
 {
     /** Internal id of a published problem, or null. */
     public function publishedId(string $slug): ?int;
 
+    /** The published version of a problem (what new submissions are judged against). */
     public function judgingSpec(int $problemId): JudgingSpec;
+
+    /** Any version, published or draft (package checks judge drafts). */
+    public function judgingSpecForVersion(int $versionId): JudgingSpec;
 
     /**
      * Display data for lists of submissions.

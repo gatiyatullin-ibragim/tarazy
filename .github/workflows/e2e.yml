@@ -21,6 +21,8 @@ jobs:
         run: make up
       - name: make seed
         run: make seed
+      - name: Package check of every demo problem on the judges (x86_64)
+        run: docker compose exec -T web php artisan tarazy:demo-check demo-admin@example.test --timeout=900
       - name: Chaos — SIGKILL judge-worker mid-run
         run: scripts/chaos/kill.sh judge-worker 6 4
       - name: Chaos — SIGKILL sandbox-runner mid-run

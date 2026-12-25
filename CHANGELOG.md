@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 ### Added
+- Phase 5 problems: versions with immutable published versions, teacher pages (create, zip import, editor with live
+  Markdown + formula preview, tests, samples, subtasks, author solutions), teacher-written C++ checkers in the
+  sandbox, test validators, package check on the judges before publication, audit of every teacher action.
+- Catalogue search and filters (topic, difficulty, solved), statements as sanitised HTML with MathML formulas.
+- Twelve original demo problems as packages (`make demo-check` verifies them); `docs/product/problem-format.md`;
+  contract `problem-package`.
 - Phase 4 end-to-end path: submit from the problem page, transactional outbox, Redis Streams with priorities,
   `judge-worker` (Rust) with heartbeats, reclaim and dead letters, result consumer with fencing and at-most-once
   application, live verdict over Reverb with polling fallback; submission list and page with the test scale.
@@ -25,6 +31,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - `make up` from a clean clone: PostgreSQL 18.7, Valkey 9.2.2, Garage 2.6.0, Mailpit, Caddy, PHP-FPM.
 - Message contracts v1 (job, result, progress) with valid and invalid fixtures, checked by PHP and Python validators.
 - CI: PHP, frontend, contracts, security (gitleaks, composer/npm audit, actionlint) behind one required check `ci-gate`.
+
+### Changed
+- Contract `judge-job` v1: `kind` is `judge | custom_run | validate`; a custom checker is `language` + `source_sha256`
+  (was `binary_sha256`). Nothing was deployed with the old shape.
 
 ### Phase 0–1
 - Plan, architecture diagrams, ADR 0001–0012, threat model, `make doctor`, three design directions; direction A chosen.

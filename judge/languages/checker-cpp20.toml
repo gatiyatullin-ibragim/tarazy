@@ -1,0 +1,19 @@
+# Teacher-written checkers (docs/product/problem-format.md). Same compiler as cpp20-gcc; the run stage gets the
+# three files the judge places in /work and must answer with its exit code: 0 OK, 1 or 2 WA, anything else IE.
+# Checkers are treated as hostile code too (brief §6): same sandbox, same profile as a submission.
+id = "checker-cpp20"
+name = "Checker, C++20 (GCC 14.2, -O2)"
+source = "main.cpp"
+
+[compile]
+argv = ["/usr/bin/g++", "-std=gnu++20", "-O2", "-pipe", "-o", "main", "main.cpp"]
+profile = "compile"
+artifacts = ["main"]
+pids = 32
+max = { cpu_ms = 10000, wall_ms = 20000, memory_kib = 1048576, output_kib = 64 }
+
+[run]
+argv = ["./main", "input.txt", "output.txt", "answer.txt"]
+profile = "native"
+pids = 16
+max = { cpu_ms = 10000, wall_ms = 20000, memory_kib = 1048576, output_kib = 64 }

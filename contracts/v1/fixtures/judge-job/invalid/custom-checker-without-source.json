@@ -1,0 +1,25 @@
+{
+  "schema": "tarazy.judge-job/1",
+  "submission_id": "7ZZZZZZZZZZZZZZZZZZZZZZZZZ",
+  "attempt_no": 3,
+  "priority": "contest",
+  "language": "python3",
+  "source": "print(sum(map(float, input().split())))\n",
+  "limits": {
+    "cpu_ms": 2000,
+    "wall_ms": 6000,
+    "memory_kib": 524288
+  },
+  "tests": [
+    {
+      "ordinal": 1,
+      "input_sha256": "9c6cde9b3d98e1e34bc73bd3297b7c762fc8dc3f6915faf67045ed765389f404",
+      "answer_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0"
+    }
+  ],
+  "checker": {
+    "kind": "custom",
+    "language": "checker-cpp20"
+  },
+  "enqueued_at": "2026-12-24T09:15:00.123+05:00"
+}

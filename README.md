@@ -3,9 +3,10 @@
 An online judge for university programming courses and contests: students submit code, an isolated Rust sandbox
 runs it against hidden tests, and the verdict arrives live.
 
-> **Status: phase 4 of 10.** Sign in, open one of three demo problems, submit C++ or Python, and watch the verdict
-> arrive on the page from the sandboxed judge. `kill -9` of any pipeline service loses nothing (checked in CI).
-> The problem editor (phase 5) and contests (phase 6) do not exist yet. Start with [the plan](docs/PLAN.md) and
+> **Status: phase 5 of 10.** Students pick one of twelve original problems (search, topics, difficulty, solved
+> status), submit C++ or Python and watch the verdict arrive live. Teachers write problems in the browser, with
+> formulas, tests, subtasks, their own checkers and author solutions, and publish only after a package check on the
+> real judges. `kill -9` of any pipeline service loses nothing (checked in CI). Contests arrive in phase 6. Start with [the plan](docs/PLAN.md) and
 > [the architecture overview](docs/architecture/overview.md). Русская версия: [README.ru.md](README.ru.md).
 
 ## What is interesting here
@@ -26,6 +27,7 @@ make seed    # optional fictional demo accounts (demo-*@example.test), password 
 make test    # Pest: unit, contract, architecture, feature (real PostgreSQL); frontend type check and build
 make e2e     # browser tests with axe; needs `make up` and `make seed`
 make chaos   # SIGKILL worker, runner, consumer and relay mid-run; every submission still judged exactly once
+make demo-check  # package check of the twelve demo problems on the running judges
 ```
 `make up` starts the judge (`sandbox-runner` in a privileged container, `judge-worker` unprivileged) next to the web
 app for development only; production keeps them on a separate machine without database access.
@@ -50,7 +52,8 @@ see [scripts/doctor/README.md](scripts/doctor/README.md).
 | [docs/security/threat-model.md](docs/security/threat-model.md) | STRIDE threat model and residual risks |
 | [docs/security/sandbox.md](docs/security/sandbox.md) | sandbox layers, seccomp policy, verdict priority, hostile suite |
 | [docs/performance/measurement.md](docs/performance/measurement.md) | how time and memory are measured, calibration data, SMT/turbo/VM effects |
-| [contracts/](contracts/) | JSON Schemas for PHP↔Rust messages, with fixtures both sides test against |
+| [docs/product/problem-format.md](docs/product/problem-format.md) | how to write a problem: statement, checkers, validator, package format |
+| [contracts/](contracts/) | JSON Schemas for PHP↔Rust messages and the problem package, with fixtures both sides test against |
 | [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) | what is missing or weak, stated plainly |
 | [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) | how to work on it, how to report a vulnerability |
 

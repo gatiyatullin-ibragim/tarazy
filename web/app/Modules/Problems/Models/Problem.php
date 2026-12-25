@@ -6,21 +6,22 @@ namespace App\Modules\Problems\Models;
 
 use App\Support\HasPublicId;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
+ * A problem's identity and catalogue data. Everything that is judged lives in a {@see ProblemVersion}.
+ *
  * @property int $id
  * @property string $public_id
  * @property string $slug
- * @property string $title
- * @property string $statement
- * @property int $cpu_ms
- * @property int $wall_ms
- * @property int $memory_kib
- * @property int $output_kib
- * @property string $checker
- * @property float|null $float_epsilon
- * @property bool $is_published
+ * @property int|null $author_id
+ * @property list<string> $topics
+ * @property int $difficulty
+ * @property int|null $published_version_id
+ * @property ProblemVersion|null $publishedVersion
+ * @property ProblemVersion|null $draft
  */
 final class Problem extends Model
 {
@@ -33,17 +34,31 @@ final class Problem extends Model
         return 'slug';
     }
 
-    /** @return HasMany<ProblemTest, $this> */
-    public function tests(): HasMany
+    /** @return HasMany<ProblemVersion, $this> */
+    public function versions(): HasMany
     {
-        return $this->hasMany(ProblemTest::class)->orderBy('ordinal');
+        return $this->hasMany(ProblemVersion::class)->orderBy('number');
+    }
+
+    /** @return BelongsTo<ProblemVersion, $this> */
+    public function publishedVersion(): BelongsTo
+    {
+        return $this->belongsTo(ProblemVersion::class, 'published_version_id');
+    }
+
+    /** @return HasOne<ProblemVersion, $this> */
+    public function draft(): HasOne
+    {
+        return $this->hasOne(ProblemVersion::class)->where('status', 'draft');
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->published_version_id !== null;
     }
 
     protected function casts(): array
     {
-        return [
-            'cpu_ms' => 'integer', 'wall_ms' => 'integer', 'memory_kib' => 'integer', 'output_kib' => 'integer',
-            'float_epsilon' => 'float', 'is_published' => 'boolean',
-        ];
+        return ['difficulty' => 'integer', 'topics' => PgTextArray::class];
     }
 }

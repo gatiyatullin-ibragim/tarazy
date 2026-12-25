@@ -55,6 +55,7 @@ final class SubmissionIntake
                 $s = Submission::query()->create([
                     'user_id' => $userId,
                     'problem_id' => $problemId,
+                    'problem_version_id' => $spec->versionId,
                     'language' => $language,
                     'source' => $source,
                     'source_sha256' => hash('sha256', $source),

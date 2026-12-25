@@ -7,8 +7,10 @@ namespace App\Modules\Problems\Models;
 use Illuminate\Database\Eloquent\Model;
 
 /**
+ * Test files live in object storage under their SHA-256; the database keeps the hashes.
+ *
  * @property int $id
- * @property int $problem_id
+ * @property int $version_id
  * @property int $ordinal
  * @property string $input_sha256
  * @property string $answer_sha256
@@ -24,6 +26,9 @@ final class ProblemTest extends Model
 
     protected function casts(): array
     {
-        return ['ordinal' => 'integer', 'input_bytes' => 'integer', 'answer_bytes' => 'integer', 'is_sample' => 'boolean'];
+        return [
+            'ordinal' => 'integer', 'input_bytes' => 'integer', 'answer_bytes' => 'integer',
+            'is_sample' => 'boolean',
+        ];
     }
 }

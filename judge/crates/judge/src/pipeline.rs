@@ -14,6 +14,27 @@ use crate::verdict::{Checker, Verdict, from_run};
 pub const COMPILE_LOG_BYTES: usize = 16 * 1024;
 /// CPU TLE reruns (brief 6.4); see `docs/security/sandbox.md`, "Near-limit reruns".
 pub const MAX_RERUNS: u32 = 2;
+/// Limits of one checker run. Generous: a checker is the teacher's code, but it is still sandboxed and bounded.
+pub const CHECKER_LIMITS: Limits = Limits {
+    cpu_ms: 5000,
+    wall_ms: 10_000,
+    memory_kib: 524_288,
+    output_kib: 64,
+};
+/// How much of a failing checker's diagnostics is kept (for the teacher; the contract caps the whole text at 2 KiB).
+const CHECKER_LOG_BYTES: usize = 1024;
+
+/// How a finished run is judged.
+#[derive(Debug, Clone)]
+pub enum Check {
+    /// A built-in comparison of output and answer, outside the sandbox.
+    Builtin(Checker),
+    /// A teacher's checker program, compiled with manifest `language` and run in the sandbox as
+    /// `./main input.txt output.txt answer.txt`: exit 0 = OK, 1 or 2 = WA, anything else = IE.
+    Program { language: String, source: Vec<u8> },
+    /// Test validation: a test is valid when the program exits 0. Output and answer are ignored.
+    ExitCode,
+}
 
 #[derive(Debug, Clone)]
 pub struct TestCase {
@@ -30,7 +51,7 @@ pub struct Options<'a> {
     pub source: &'a [u8],
     pub tests: &'a dyn Tests,
     pub limits: Limits,
-    pub checker: Checker,
+    pub checker: Check,
     pub stop_on_first_failure: bool,
 }
 
@@ -136,26 +157,24 @@ fn outcome(
     }
 }
 
-pub fn judge(o: &Options<'_>, on_event: &mut dyn FnMut(Event<'_>)) -> anyhow::Result<Outcome> {
-    let manifest = o
-        .manifests
-        .get(o.language)
-        .ok_or_else(|| anyhow::anyhow!("unknown language {:?}", o.language))?;
+/// `Ok((files for the run stage, compiler log))` or `Err((CE or IE, compiler log, internal error))`.
+type Compiled = Result<(Vec<InputFile>, String), (Verdict, String, String)>;
+
+/// Compiles `source` with `manifest`.
+fn compile(socket: &Path, language: &str, manifest: &Manifest, source: &[u8]) -> anyhow::Result<Compiled> {
     let source_file = InputFile {
         name: manifest.source.clone(),
-        content_b64: spec::encode(o.source),
+        content_b64: spec::encode(source),
         executable: false,
     };
-
     let mut run_files = Vec::new();
     let mut compile_log = String::new();
     if let Some(stage) = &manifest.compile {
-        on_event(Event::Compiling);
         let report = call(
-            o.socket,
+            socket,
             &RunSpec {
                 schema: SPEC_SCHEMA.into(),
-                language: o.language.into(),
+                language: language.into(),
                 stage: Stage::Compile,
                 limits: stage.max,
                 files: vec![source_file.clone()],
@@ -165,11 +184,9 @@ pub fn judge(o: &Options<'_>, on_event: &mut dyn FnMut(Event<'_>)) -> anyhow::Re
         )?;
         compile_log = log_text(&report);
         match report.termination {
-            Termination::InternalError { .. } => {
-                return Ok(outcome(o.language, Verdict::IE, compile_log, internal(&report), vec![]));
-            }
+            Termination::InternalError { .. } => return Ok(Err((Verdict::IE, compile_log, internal(&report)))),
             Termination::Exited { code: 0 } if report.artifacts.len() == stage.artifacts.len() => {}
-            _ => return Ok(outcome(o.language, Verdict::CE, compile_log, String::new(), vec![])),
+            _ => return Ok(Err((Verdict::CE, compile_log, String::new()))),
         }
         run_files = report
             .artifacts
@@ -184,6 +201,48 @@ pub fn judge(o: &Options<'_>, on_event: &mut dyn FnMut(Event<'_>)) -> anyhow::Re
     if manifest.compile.is_none() || manifest.run_needs_source {
         run_files.push(source_file);
     }
+    Ok(Ok((run_files, compile_log)))
+}
+
+fn manifest<'m>(o: &Options<'m>, language: &str) -> anyhow::Result<&'m Manifest> {
+    o.manifests
+        .get(language)
+        .ok_or_else(|| anyhow::anyhow!("unknown language {language:?}"))
+}
+
+/// A compiled checker program, ready to run once per test.
+struct CheckerProgram<'a> {
+    language: &'a str,
+    files: Vec<InputFile>,
+}
+
+pub fn judge(o: &Options<'_>, on_event: &mut dyn FnMut(Event<'_>)) -> anyhow::Result<Outcome> {
+    let manifest_ = manifest(o, o.language)?;
+    if manifest_.compile.is_some() {
+        on_event(Event::Compiling);
+    }
+    let (run_files, compile_log) = match compile(o.socket, o.language, manifest_, o.source)? {
+        Ok(compiled) => compiled,
+        Err((verdict, log, internal_error)) => return Ok(outcome(o.language, verdict, log, internal_error, vec![])),
+    };
+
+    // The checker is compiled once per judging. Its failure is the problem's fault, never the participant's: IE.
+    let checker = match &o.checker {
+        Check::Program { language, source } => match compile(o.socket, language, manifest(o, language)?, source)? {
+            Ok((files, _)) => Some(CheckerProgram { language, files }),
+            Err((_, log, internal_error)) => {
+                let detail = if internal_error.is_empty() { log } else { internal_error };
+                return Ok(outcome(
+                    o.language,
+                    Verdict::IE,
+                    compile_log,
+                    format!("checker does not compile: {}", clip(&detail, CHECKER_LOG_BYTES)),
+                    vec![],
+                ));
+            }
+        },
+        _ => None,
+    };
 
     let mut results = Vec::new();
     let mut overall = Verdict::OK;
@@ -200,8 +259,31 @@ pub fn judge(o: &Options<'_>, on_event: &mut dyn FnMut(Event<'_>)) -> anyhow::Re
             stdin_b64: spec::encode(&test.input),
             artifacts: vec![],
         };
-        let (report, verdict, reruns) = run_with_reruns(o, &spec, &test)?;
-        if verdict == Verdict::IE {
+        let (report, ended, reruns) = run_with_reruns(o, &spec)?;
+        let verdict = if let Some(v) = ended {
+            v
+        } else {
+            let out = spec::decode(&report.stdout_b64).unwrap_or_default();
+            match (&o.checker, &checker) {
+                (Check::ExitCode, _) => Verdict::OK,
+                (Check::Builtin(c), _) => {
+                    if c.accepts(&out, &test.answer) {
+                        Verdict::OK
+                    } else {
+                        Verdict::WA
+                    }
+                }
+                (Check::Program { .. }, Some(program)) => {
+                    let (v, why) = run_checker(o.socket, program, &test, &out)?;
+                    if v == Verdict::IE && internal_error.is_empty() {
+                        internal_error = format!("checker failed on test {}: {why}", i + 1);
+                    }
+                    v
+                }
+                (Check::Program { .. }, None) => anyhow::bail!("checker program was not compiled"),
+            }
+        };
+        if verdict == Verdict::IE && internal_error.is_empty() {
             internal_error = internal(&report);
         }
         results.push(TestResult {
@@ -234,22 +316,70 @@ pub fn judge(o: &Options<'_>, on_event: &mut dyn FnMut(Event<'_>)) -> anyhow::Re
     Ok(outcome(o.language, overall, compile_log, internal_error, results))
 }
 
+fn clip(s: &str, max: usize) -> String {
+    if s.len() <= max {
+        return s.to_string();
+    }
+    let mut cut = max;
+    while !s.is_char_boundary(cut) {
+        cut -= 1;
+    }
+    format!("{}…", &s[..cut])
+}
+
+/// Runs the teacher's checker on one test. The participant's output is only data in `output.txt`; the answer
+/// never enters the participant's sandbox, and nothing the participant prints can reach the checker's exit code.
+fn run_checker(
+    socket: &Path,
+    program: &CheckerProgram<'_>,
+    test: &TestCase,
+    output: &[u8],
+) -> anyhow::Result<(Verdict, String)> {
+    let mut files = program.files.clone();
+    for (name, bytes) in [
+        ("input.txt", &test.input[..]),
+        ("output.txt", output),
+        ("answer.txt", &test.answer[..]),
+    ] {
+        files.push(InputFile {
+            name: name.into(),
+            content_b64: spec::encode(bytes),
+            executable: false,
+        });
+    }
+    let report = call(
+        socket,
+        &RunSpec {
+            schema: SPEC_SCHEMA.into(),
+            language: program.language.into(),
+            stage: Stage::Run,
+            limits: CHECKER_LIMITS,
+            files,
+            stdin_b64: String::new(),
+            artifacts: vec![],
+        },
+    )?;
+    let said = clip(log_text(&report).trim(), CHECKER_LOG_BYTES);
+    Ok(match report.termination {
+        Termination::Exited { code: 0 } => (Verdict::OK, String::new()),
+        Termination::Exited { code: 1 | 2 } => (Verdict::WA, String::new()),
+        Termination::Exited { code } => (Verdict::IE, format!("exit code {code}; {said}")),
+        Termination::Signaled { signal } => (Verdict::IE, format!("killed by signal {signal}; {said}")),
+        Termination::CpuLimit | Termination::WallLimit => (Verdict::IE, "time limit exceeded".into()),
+        Termination::InternalError { message } => (Verdict::IE, message),
+    })
+}
+
 /// Near-limit rule: a CPU time-limit kill is rerun up to `MAX_RERUNS` times; the first run that does
 /// not hit the CPU limit decides. Noise can only help a solution, and a solution that is really too
 /// slow stays TLE. Wall-time kills (sleeping, waiting) are not rerun: they are not CPU noise.
-fn run_with_reruns(o: &Options<'_>, spec: &RunSpec, test: &TestCase) -> anyhow::Result<(RunReport, Verdict, u32)> {
+/// `None` in the result means the program ended normally and the checker decides.
+fn run_with_reruns(o: &Options<'_>, spec: &RunSpec) -> anyhow::Result<(RunReport, Option<Verdict>, u32)> {
     let mut reruns = 0;
     loop {
         let report = call(o.socket, spec)?;
-        let verdict = from_run(&report, o.limits.cpu_ms).unwrap_or_else(|| {
-            let out = spec::decode(&report.stdout_b64).unwrap_or_default();
-            if o.checker.accepts(&out, &test.answer) {
-                Verdict::OK
-            } else {
-                Verdict::WA
-            }
-        });
-        let cpu_tle = verdict == Verdict::TLE && !matches!(report.termination, Termination::WallLimit);
+        let verdict = from_run(&report, o.limits.cpu_ms);
+        let cpu_tle = verdict == Some(Verdict::TLE) && !matches!(report.termination, Termination::WallLimit);
         if !cpu_tle || reruns == MAX_RERUNS {
             return Ok((report, verdict, reruns));
         }

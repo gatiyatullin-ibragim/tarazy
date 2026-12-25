@@ -20,7 +20,7 @@ declare module '@inertiajs/core' {
             locale: string;
             locales: string[];
             t: Record<string, string>;
-            flash: { status: string | null };
+            flash: { status: string | null; problems: string[] | null };
             live: { key: string };
         };
     }

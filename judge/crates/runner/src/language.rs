@@ -103,3 +103,53 @@ pub fn within(limits: &Limits, max: &Limits) -> bool {
         && limits.memory_kib <= max.memory_kib
         && limits.output_kib <= max.output_kib
 }
+
+#[cfg(test)]
+mod fuzz {
+    use super::*;
+    use proptest::prelude::*;
+
+    fn real_manifests() -> Vec<String> {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../languages");
+        let mut out: Vec<String> = std::fs::read_dir(dir)
+            .expect("languages dir")
+            .map(|e| std::fs::read_to_string(e.expect("entry").path()).expect("manifest"))
+            .collect();
+        out.sort();
+        out
+    }
+
+    #[test]
+    fn the_shipped_manifests_load_including_the_checker() {
+        let all = load_all(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../languages")).expect("load");
+        let checker = &all["checker-cpp20"];
+        assert_eq!(checker.run.argv, ["./main", "input.txt", "output.txt", "answer.txt"]);
+        assert!(checker.compile.is_some());
+    }
+
+    proptest! {
+        // Arbitrary text never panics the manifest parser or its checks.
+        #[test]
+        fn arbitrary_text_never_panics(text in "\\PC{0,400}") {
+            if let Ok(m) = toml::from_str::<Manifest>(&text) {
+                let _ = m.check();
+            }
+        }
+
+        // One-character mutations of the real manifests: anything still accepted satisfies the checks' invariants.
+        #[test]
+        fn mutated_manifests_never_panic(which in 0usize..16, at in any::<prop::sample::Index>(), byte in 0x20u8..0x7f) {
+            let all = real_manifests();
+            let mut text = all[which % all.len()].clone().into_bytes();
+            let i = at.index(text.len());
+            text[i] = byte;
+            let Ok(text) = String::from_utf8(text) else { return Ok(()) };
+            if let Ok(m) = toml::from_str::<Manifest>(&text)
+                && m.check().is_ok()
+            {
+                prop_assert!(m.run.pids >= 1);
+                prop_assert!(m.run.argv.first().is_some_and(|a| a.starts_with('/') || a.starts_with("./")));
+            }
+        }
+    }
+}

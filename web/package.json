@@ -28,7 +28,8 @@
         "laravel-echo": "2.6.5",
         "pusher-js": "8.6.0",
         "react": "^19.3.1",
-        "react-dom": "^19.3.1"
+        "react-dom": "^19.3.1",
+        "temml": "0.14.1"
     },
     "engines": {
         "node": ">=26.15"

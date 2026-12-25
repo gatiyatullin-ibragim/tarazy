@@ -1,0 +1,15 @@
+{
+  "schema": "tarazy.problem-package/1",
+  "slug": "market-day",
+  "title": "Базарный день",
+  "topics": ["dp"],
+  "difficulty": 3,
+  "limits": { "cpu_ms": 1000, "memory_kib": 262144, "output_kib": 1024 },
+  "checker": { "kind": "tokens" },
+  "validator": { "language": "python3", "source": "validator.py" },
+  "samples": [1],
+  "solutions": [
+    { "language": "cpp20-gcc", "source": "solutions/main.cpp", "expected": "OK" },
+    { "language": "python3", "source": "solutions/greedy.py", "expected": "WA" }
+  ]
+}

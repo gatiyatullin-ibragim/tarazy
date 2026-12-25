@@ -1,0 +1,20 @@
+{
+  "schema": "tarazy.problem-package/1",
+  "slug": "pan-swaps",
+  "title": "Перестановка гирь",
+  "topics": ["sorting", "divide-and-conquer"],
+  "difficulty": 4,
+  "limits": { "cpu_ms": 1000, "memory_kib": 262144, "output_kib": 1024 },
+  "checker": { "kind": "tokens" },
+  "validator": { "language": "python3", "source": "validator.py" },
+  "samples": [1],
+  "subtasks": [
+    { "title": "n ≤ 2000", "points": 30, "tests": "1-6" },
+    { "title": "n ≤ 200 000", "points": 70, "tests": "1-11" }
+  ],
+  "solutions": [
+    { "language": "cpp20-gcc", "source": "solutions/main.cpp", "expected": "OK" },
+    { "language": "cpp20-gcc", "source": "solutions/bubble.cpp", "expected": "TLE" },
+    { "language": "cpp20-gcc", "source": "solutions/int32.cpp", "expected": "WA" }
+  ]
+}

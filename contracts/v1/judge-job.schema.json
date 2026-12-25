@@ -5,24 +5,87 @@
   "description": "Published by outbox-relay to jobs.contest | jobs.practice | jobs.rejudge. Consumed by judge-worker. The worker has no database access: everything needed to judge is here or addressed by SHA-256 in object storage.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "submission_id", "attempt_no", "priority", "language", "source", "limits", "tests", "checker", "enqueued_at"],
+  "required": [
+    "schema",
+    "submission_id",
+    "attempt_no",
+    "priority",
+    "language",
+    "source",
+    "limits",
+    "tests",
+    "checker",
+    "enqueued_at"
+  ],
   "properties": {
-    "schema": { "const": "tarazy.judge-job/1" },
-    "submission_id": { "type": "string", "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$", "description": "public_id of the submission" },
-    "attempt_no": { "type": "integer", "minimum": 1, "description": "fencing token; results carry it back" },
-    "priority": { "enum": ["contest", "practice", "rejudge"] },
-    "kind": { "enum": ["judge", "custom_run", "package_check"], "default": "judge" },
-    "language": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.+_-]{0,31}$", "description": "id of a language manifest, e.g. cpp20-gcc, python3" },
-    "source": { "type": "string", "maxLength": 65536 },
+    "schema": {
+      "const": "tarazy.judge-job/1"
+    },
+    "submission_id": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "public_id of the submission"
+    },
+    "attempt_no": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "fencing token; results carry it back"
+    },
+    "priority": {
+      "enum": [
+        "contest",
+        "practice",
+        "rejudge"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "judge",
+        "custom_run",
+        "validate"
+      ],
+      "default": "judge",
+      "description": "judge: run the tests and check answers. validate: run a test validator on every test input; a test is valid when it exits 0 (output is ignored, answers are not used); all tests are run. custom_run: reserved."
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.+_-]{0,31}$",
+      "description": "id of a language manifest, e.g. cpp20-gcc, python3"
+    },
+    "source": {
+      "type": "string",
+      "maxLength": 65536
+    },
     "limits": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["cpu_ms", "wall_ms", "memory_kib"],
+      "required": [
+        "cpu_ms",
+        "wall_ms",
+        "memory_kib"
+      ],
       "properties": {
-        "cpu_ms": { "type": "integer", "minimum": 100, "maximum": 20000 },
-        "wall_ms": { "type": "integer", "minimum": 100, "maximum": 60000 },
-        "memory_kib": { "type": "integer", "minimum": 16384, "maximum": 2097152 },
-        "output_kib": { "type": "integer", "minimum": 1, "maximum": 262144, "default": 65536 }
+        "cpu_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 20000
+        },
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 60000
+        },
+        "memory_kib": {
+          "type": "integer",
+          "minimum": 16384,
+          "maximum": 2097152
+        },
+        "output_kib": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144,
+          "default": 65536
+        }
       }
     },
     "tests": {
@@ -32,30 +95,114 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["ordinal", "input_sha256", "answer_sha256"],
+        "required": [
+          "ordinal",
+          "input_sha256",
+          "answer_sha256"
+        ],
         "properties": {
-          "ordinal": { "type": "integer", "minimum": 1 },
-          "subtask_no": { "type": "integer", "minimum": 0 },
-          "input_sha256": { "$ref": "#/$defs/sha256" },
-          "answer_sha256": { "$ref": "#/$defs/sha256" }
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "subtask_no": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "input_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "answer_sha256": {
+            "$ref": "#/$defs/sha256"
+          }
         }
       }
     },
-    "stop_on_first_failure": { "type": "boolean", "default": true },
+    "stop_on_first_failure": {
+      "type": "boolean",
+      "default": true
+    },
     "checker": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind"],
+      "required": [
+        "kind"
+      ],
       "properties": {
-        "kind": { "enum": ["exact", "tokens", "float", "custom"] },
-        "float_epsilon": { "type": "number", "exclusiveMinimum": 0 },
-        "binary_sha256": { "$ref": "#/$defs/sha256" }
-      }
+        "kind": {
+          "enum": [
+            "exact",
+            "tokens",
+            "float",
+            "custom"
+          ]
+        },
+        "float_epsilon": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.+_-]{0,31}$",
+          "description": "custom only: checker manifest id, e.g. checker-cpp20"
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "custom only: checker source in object storage (tests/<sha256>)"
+        }
+      },
+      "description": "custom: the checker runs in the sandbox as `./main input.txt output.txt answer.txt`; exit 0 = OK, 1 or 2 = WA, anything else = IE (docs/product/problem-format.md).",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "custom"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "language",
+              "source_sha256"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "float"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "float_epsilon"
+            ]
+          }
+        }
+      ]
     },
-    "enqueued_at": { "type": "string", "format": "date-time" },
-    "trace_parent": { "type": "string", "description": "W3C traceparent for OpenTelemetry" }
+    "enqueued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "trace_parent": {
+      "type": "string",
+      "description": "W3C traceparent for OpenTelemetry"
+    }
   },
   "$defs": {
-    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
   }
 }

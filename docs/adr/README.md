@@ -17,5 +17,6 @@ which the decision should be revisited. Status values: `proposed` (phase 0 draft
 | [0010](0010-object-storage.md) | Object storage for test files | accepted |
 | [0011](0011-runtime-versions.md) | Runtime versions and the upgrade rule | accepted |
 | [0012](0012-design-direction.md) | Interface direction "Прибор" | accepted |
+| [0013](0013-problem-versions-and-package-check.md) | Problem versions, teacher checkers, package check | accepted |
 
 Template: [0000-template.md](0000-template.md).

@@ -65,6 +65,31 @@ Updated at the end of every phase. Each entry: what is missing or weak, the effe
   paths are listed in the CI job summary. Rust has no coverage report.
 - **Process supervision in development** is Compose `restart: unless-stopped`; systemd units arrive with deployment.
 
+## Phase 5
+- **Package checks share the practice queue** (and its capacity limit) with students. A teacher's check of a problem
+  with slow expected-TLE solutions occupies a judge slot for every test of every such solution: the twelve demo
+  packages took 40.6 s on the arm64 development machine with one worker (one run, not a benchmark).
+- **The checker is recompiled for every judged submission.** No cache of compiled checkers yet (ADR-0013).
+- **Only C++20 checkers;** validators and author solutions may use any supported language. Interactive problems are
+  out of scope (brief §4).
+- **Subtask scoring is stored but not shown:** points per subtask are part of the version and the package format;
+  computing scores from test results belongs to contests (phase 6). Practice shows the verdict of the whole problem.
+- **Package-check items are visible only to the teacher who started the check;** an administrator or a co-author
+  cannot open them yet (there are no co-authors: a problem has one author, administrators manage every problem).
+- **A teacher cannot download hidden tests back from the editor;** the editor shows sizes and hashes. Keep the source
+  package.
+- **Expand–migrate–contract in one migration.** `2026_12_26_100000_create_problem_versions` moves columns from
+  `problems` to versions in one step and is not reversible (`down()` refuses). Acceptable because nothing is
+  deployed; from the first release on these are separate migrations.
+- **Demo problems are published without a check by `make seed`** (audited as `checked: false`); `make demo-check`
+  and the CI `e2e` job run the real check.
+- **Timings in the demo packages' limits** were chosen on the arm64 dev machine; expected-TLE solutions are far
+  (orders of magnitude) beyond the limits, but the limits are not calibrated for x86_64 production (phase 8/10).
+- **Temml renders MathML;** browsers without MathML Core show the formulas as plain TeX-like text. Not checked in
+  Safari or Firefox (browser tests use Chromium only).
+- **Catalogue search is `ILIKE` over titles and slugs** with no index, limited to 1000 rows; enough for a university
+  catalogue, not measured beyond the demo set.
+
 ## Residual risks by design
 - Sandbox isolation shares the host kernel (ADR-0003, threat model residual risk 1).
 - A compromised judge host can report false verdicts for jobs it receives (threat model residual risk 2).
