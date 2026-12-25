@@ -1,5 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { FlashNotices } from '@/components/Problems';
+import { TeachNav } from '@/components/Teach';
 import { Button, Card, Field } from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
 import { useT } from '@/lib/i18n';
@@ -14,6 +15,7 @@ export default function TeachIndex({ problems }: { problems: Row[] }) {
     return (
         <AppLayout>
             <Head title={t('teach.title')} />
+            <TeachNav current="problems" />
             <div className="grid gap-8">
                 <h1 className="text-2xl font-semibold tracking-tight">{t('teach.title')}</h1>
                 <FlashNotices />

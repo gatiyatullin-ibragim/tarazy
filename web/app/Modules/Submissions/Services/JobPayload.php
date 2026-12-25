@@ -31,8 +31,8 @@ final class JobPayload
                 'output_kib' => $spec->outputKib,
             ],
             'tests' => $spec->tests,
-            // Author solutions run on every test so the author sees all failures (and IOI scoring needs them).
-            'stop_on_first_failure' => $s->kind === 'solution',
+            // Author solutions run on every test so the author sees all failures, and IOI points need every test.
+            'stop_on_first_failure' => $s->kind === 'solution' && $s->scoring === 'verdict',
             'checker' => $spec->checker,
             'enqueued_at' => now()->utc()->format('Y-m-d\TH:i:s.v\Z'),
         ];

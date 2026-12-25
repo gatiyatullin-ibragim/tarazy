@@ -9,6 +9,9 @@ use App\Modules\Submissions\Broadcasting\SubmissionChannel;
 use App\Modules\Submissions\Console\OutboxRelayCommand;
 use App\Modules\Submissions\Console\ReconcileCommand;
 use App\Modules\Submissions\Console\ResultsCommand;
+use App\Modules\Submissions\Contracts\ContestSubmissions;
+use App\Modules\Submissions\Contracts\Rejudges;
+use App\Modules\Submissions\Services\ContestJudging;
 use App\Modules\Submissions\Services\SubmissionSolvedStatus;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -21,6 +24,9 @@ final class SubmissionsServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SolvedStatus::class, SubmissionSolvedStatus::class);
+        $this->app->singleton(ContestJudging::class);
+        $this->app->singleton(ContestSubmissions::class, ContestJudging::class);
+        $this->app->singleton(Rejudges::class, ContestJudging::class);
     }
 
     public function boot(): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Submissions\Services;
 
+use App\Modules\Contests\Contracts\ContestEntry;
 use App\Modules\Problems\Contracts\ProblemCatalog;
 use App\Modules\Submissions\Contracts\SubmissionStatus;
 use App\Modules\Submissions\Models\Attempt;
@@ -22,40 +23,62 @@ final class SubmissionIntake
     public function __construct(
         private readonly ProblemCatalog $problems,
         private readonly Streams $streams,
+        private readonly Observers $observers,
     ) {}
 
-    public static function requestHash(int $problemId, string $language, string $source): string
+    public static function requestHash(int $problemId, string $language, string $source, ?int $contestId = null): string
     {
-        return hash('sha256', json_encode([$problemId, $language, $source], JSON_THROW_ON_ERROR));
+        // Practice hashes keep their phase 4 shape, so stored keys stay valid.
+        $parts = $contestId === null ? [$problemId, $language, $source] : [$problemId, $language, $source, $contestId];
+
+        return hash('sha256', json_encode($parts, JSON_THROW_ON_ERROR));
     }
 
-    /** Refuses practice work when the judges are too far behind (contest work has a separate, higher limit later). */
+    /**
+     * Refuses work when the judges are too far behind. Practice is refused first; contests have a much higher
+     * limit (brief §5.3: "практика ограничивается раньше контеста").
+     */
     public function assertCapacity(string $priority): void
     {
-        if ($priority !== 'practice') {
+        $limit = match ($priority) {
+            'practice' => config()->integer('judge.practice_max_lag'),
+            'contest' => config()->integer('judge.contest_max_lag'),
+            default => null,
+        };
+        if ($limit === null) {
             return;
         }
         $lag = $this->streams->jobLag();
-        if ($lag > config()->integer('judge.practice_max_lag')) {
+        if ($lag > $limit) {
             throw new QueueFull($lag);
         }
     }
 
-    /** @return array{Submission, bool} the submission and whether this call created it */
-    public function submit(int $userId, int $problemId, string $language, string $source, string $idempotencyKey, string $priority = 'practice'): array
+    /**
+     * A practice submission (latest published version), or a contest one when $entry is given (the contest's pinned
+     * version, contest priority, IOI points if the contest says so).
+     *
+     * @return array{Submission, bool} the submission and whether this call created it
+     */
+    public function submit(int $userId, int $problemId, string $language, string $source, string $idempotencyKey, string $priority = 'practice', ?ContestEntry $entry = null): array
     {
-        $hash = self::requestHash($problemId, $language, $source);
+        $hash = self::requestHash($problemId, $language, $source, $entry?->contestId);
         $existing = $this->existing($userId, $idempotencyKey, $hash);
         if ($existing !== null) {
             return [$existing, false];
         }
-        $spec = $this->problems->judgingSpec($problemId);
+        $spec = $entry === null ? $this->problems->judgingSpec($problemId) : $this->problems->judgingSpecForVersion($entry->versionId);
+        $priority = $entry === null ? $priority : 'contest';
         try {
-            $submission = DB::transaction(function () use ($userId, $problemId, $language, $source, $idempotencyKey, $hash, $priority, $spec): Submission {
+            $submission = DB::transaction(function () use ($userId, $problemId, $language, $source, $idempotencyKey, $hash, $priority, $spec, $entry): Submission {
                 $s = Submission::query()->create([
                     'user_id' => $userId,
+                    // Explicit: JobPayload reads it from the model, which does not know the column default.
+                    'kind' => 'solution',
                     'problem_id' => $problemId,
                     'problem_version_id' => $spec->versionId,
+                    'contest_id' => $entry?->contestId,
+                    'scoring' => $entry === null ? 'verdict' : $entry->scoring,
                     'language' => $language,
                     'source' => $source,
                     'source_sha256' => hash('sha256', $source),
@@ -71,6 +94,7 @@ final class SubmissionIntake
                     'stream' => Streams::JOBS[$priority],
                     'payload' => JobPayload::for($s, 1, $priority, $spec),
                 ]);
+                $this->observers->changed($s->refresh());
 
                 return $s;
             });

@@ -1,6 +1,8 @@
 # ADR-0007: Scoreboard as incrementally maintained cells
 
-- Status: accepted (owner approved phase 0 on 2026-12-24)
+- Status: accepted (owner approved phase 0 on 2026-12-24); amended by [ADR-0014](0014-contest-scoreboard-and-rejudge.md)
+  (cells keep per-submission facts, observers instead of direct calls, rejudge through shadow attempts, cache keyed
+  by a per-contest version)
 - Date: 2026-12-24
 
 ## Context

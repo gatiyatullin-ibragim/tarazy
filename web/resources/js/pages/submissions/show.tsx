@@ -17,6 +17,9 @@ type Submission = {
     source: string;
     status: string;
     verdict: string | null;
+    score: number | null;
+    own: boolean;
+    contest: { id: string; title: string; label: string | null } | null;
     attempt_no: number;
     created_at: string;
     finished_at: string | null;
@@ -104,7 +107,7 @@ export default function SubmissionShow({ submission }: { submission: Submission 
                 <header className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
                     <h1 className="text-2xl font-semibold tracking-tight">
                         {submission.problem ? (
-                            <Link href={`/problems/${submission.problem.slug}`} className="underline-offset-4 hover:underline">
+                            <Link href={submission.contest?.label ? `/contests/${submission.contest.id}/problems/${submission.contest.label}` : `/problems/${submission.problem.slug}`} className="underline-offset-4 hover:underline">
                                 {submission.problem.title}
                             </Link>
                         ) : (
@@ -112,11 +115,17 @@ export default function SubmissionShow({ submission }: { submission: Submission 
                         )}
                     </h1>
                     <span className="font-mono text-sm text-ink-2">{submission.language_name}</span>
+                    {submission.contest && (
+                        <Link href={`/contests/${submission.contest.id}`} className="rounded border border-line px-1.5 py-0.5 text-xs text-ink-2 hover:text-ink">
+                            {submission.contest.title}{submission.contest.label !== null && ` · ${submission.contest.label}`}
+                        </Link>
+                    )}
                 </header>
 
                 <Card className="grid gap-4">
                     <div aria-live="polite" className="flex flex-wrap items-center gap-x-6 gap-y-2">
                         <VerdictBadge status={status} verdict={final ? submission.verdict : null} />
+                        {final && submission.score !== null && <span className="num font-mono text-lg">{t('submission.score', { n: submission.score })}</span>}
                         {!final && submission.queue_position !== null && stage === null && (
                             <span className="text-sm text-ink-2">{t('submission.queue', { n: submission.queue_position })}</span>
                         )}

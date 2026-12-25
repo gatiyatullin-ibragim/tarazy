@@ -17,11 +17,6 @@ beforeEach(function (): void {
     $this->teacher = userWith(Role::Teacher);
 });
 
-function audits(string $action): int
-{
-    return DB::table('audit_log')->where('action', $action)->count();
-}
-
 function createProblem($test, string $slug = 'scales'): Problem
 {
     $test->actingAs($test->teacher)->post('/teach/problems', ['slug' => $slug, 'title' => 'Весы'])->assertRedirect("/teach/problems/{$slug}");

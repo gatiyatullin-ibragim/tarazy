@@ -38,7 +38,9 @@ it('stores the submission, its first attempt and the outbox job in one go', func
     expect(app(MessageValidator::class)->check('judge-job', $payload))->toBeNull();
     expect($job->payload['submission_id'])->toBe($s->public_id)
         ->and($job->payload['tests'])->toHaveCount(3)
-        ->and($job->payload['tests'][0])->toBe(['ordinal' => 1, 'input_sha256' => hash('sha256', 'in1'), 'answer_sha256' => hash('sha256', 'out1')]);
+        ->and($job->payload['tests'][0])->toBe(['ordinal' => 1, 'input_sha256' => hash('sha256', 'in1'), 'answer_sha256' => hash('sha256', 'out1')])
+        // Practice stops at the first failed test (regression: phase 5 sent false because kind was not set on the model).
+        ->and($job->payload['stop_on_first_failure'])->toBeTrue();
 });
 
 it('never puts answers or test contents into the job, only hashes', function (): void {

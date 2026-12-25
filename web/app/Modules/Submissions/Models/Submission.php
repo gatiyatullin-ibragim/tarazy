@@ -18,6 +18,9 @@ use Illuminate\Support\Carbon;
  * @property int $problem_id
  * @property int $problem_version_id
  * @property string $kind solution | author_solution | validation
+ * @property int|null $contest_id
+ * @property string $scoring verdict | points (IOI: every test runs and the score counts)
+ * @property int|null $score
  * @property int|null $package_check_id
  * @property string|null $package_role solution name (author_solution) or "validator"
  * @property string|null $expected_verdict
@@ -57,6 +60,8 @@ final class Submission extends Model
             'status' => SubmissionStatus::class,
             'verdict' => Verdict::class,
             'current_attempt_no' => 'integer',
+            'score' => 'integer',
+            'contest_id' => 'integer',
         ];
     }
 }

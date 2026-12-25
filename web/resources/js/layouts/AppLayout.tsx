@@ -83,6 +83,7 @@ export default function AppLayout({ children, narrow = false }: { children: Reac
                         {user ? (
                             <>
                                 <Link href="/problems">{t('nav.problems')}</Link>
+                                <Link href="/contests">{t('nav.contests')}</Link>
                                 <Link href="/submissions">{t('nav.submissions')}</Link>
                                 {(user.roles.includes('teacher') || user.roles.includes('admin')) && <Link href="/teach/problems">{t('nav.teach')}</Link>}
                                 {user.roles.includes('admin') && <Link href="/admin/users">{t('nav.admin')}</Link>}

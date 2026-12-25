@@ -32,7 +32,7 @@ type Version = {
     solutions: Solution[];
     lint: string[];
 };
-type Problem = { slug: string; public_id: string; topics: string[]; difficulty: number; published_version: number | null };
+type Problem = { slug: string; public_id: string; topics: string[]; difficulty: number; listed: boolean; published_version: number | null };
 type Language = { id: string; name: string };
 type CheckItem = { submission: string; kind: string; role: string; language: string; expected: string; status: string; verdict: string | null; passed: boolean | null };
 type Check = { id: string; status: 'running' | 'passed' | 'failed'; fingerprint: string; created_at: string; finished_at: string | null; items: CheckItem[] };
@@ -97,7 +97,7 @@ export default function TeachEdit({ problem, version, languages }: { problem: Pr
                 <Tests key={version.tests.map((x) => `${x.ordinal}${x.is_sample ? 's' : ''}`).join()} base={base} version={version} readOnly={readOnly} />
                 <Subtasks key={JSON.stringify(version.subtasks)} base={base} version={version} readOnly={readOnly} />
                 <Solutions base={base} version={version} languages={languages} readOnly={readOnly} />
-                <Catalogue key={`${problem.topics.join()}:${problem.difficulty}`} base={base} problem={problem} />
+                <Catalogue key={`${problem.topics.join()}:${String(problem.difficulty)}:${String(problem.listed)}`} base={base} problem={problem} />
                 {version.is_draft && <CheckAndPublish base={base} version={version} />}
             </div>
         </AppLayout>
@@ -446,6 +446,7 @@ function Catalogue({ base, problem }: { base: string; problem: Problem }) {
     const t = useT();
     const [topics, setTopics] = useState(problem.topics.join(', '));
     const [difficulty, setDifficulty] = useState(problem.difficulty);
+    const [listed, setListed] = useState(problem.listed);
     return (
         <Section title={t('teach.catalogue')}>
             <div className="grid gap-4 sm:grid-cols-[1fr_12rem]">
@@ -461,12 +462,19 @@ function Catalogue({ base, problem }: { base: string; problem: Problem }) {
                     </select>
                 </label>
             </div>
+            <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" className="mt-1" checked={listed} onChange={(ev) => { setListed(ev.target.checked); }} />
+                <span>
+                    {t('teach.listed')}
+                    <span className="block text-ink-2">{t('teach.listed_hint')}</span>
+                </span>
+            </label>
             <div>
                 <Button
                     variant="quiet"
                     onClick={() => { router.put(
                             `${base}/catalogue`,
-                            { topics: topics.split(',').map((s) => s.trim().toLowerCase()).filter((s) => s !== ''), difficulty },
+                            { topics: topics.split(',').map((s) => s.trim().toLowerCase()).filter((s) => s !== ''), difficulty, listed },
                             { preserveScroll: true },
                         ); }
                     }

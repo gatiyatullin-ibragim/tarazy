@@ -9,10 +9,12 @@ use App\Modules\Identity\Actions\Fortify\ResetUserPassword;
 use App\Modules\Identity\Actions\Fortify\UpdateUserPassword;
 use App\Modules\Identity\Actions\Fortify\UpdateUserProfileInformation;
 use App\Modules\Identity\Console\RoleCommand;
+use App\Modules\Identity\Contracts\Directory;
 use App\Modules\Identity\Contracts\PresentsUsers;
 use App\Modules\Identity\Contracts\Roles;
 use App\Modules\Identity\Http\Middleware\RequireRole;
 use App\Modules\Identity\Http\Presenters\UserPresenter;
+use App\Modules\Identity\Services\UserDirectory;
 use App\Modules\Identity\Services\UserRoles;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -29,6 +31,7 @@ final class IdentityServiceProvider extends ServiceProvider
     {
         $this->app->singleton(PresentsUsers::class, UserPresenter::class);
         $this->app->singleton(Roles::class, UserRoles::class);
+        $this->app->singleton(Directory::class, UserDirectory::class);
     }
 
     public function boot(Router $router): void

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Submissions\Services;
 
+use App\Modules\Problems\Contracts\ProblemCatalog;
 use App\Modules\Submissions\Contracts\SubmissionStatus;
 use App\Modules\Submissions\Contracts\Verdict;
 use App\Modules\Submissions\Events\SubmissionUpdated;
 use App\Modules\Submissions\Models\Attempt;
+use App\Modules\Submissions\Models\Rejudge;
 use App\Modules\Submissions\Models\Submission;
 use App\Modules\Submissions\Models\TestResult;
 use Illuminate\Support\Carbon;
@@ -19,7 +21,12 @@ use Illuminate\Support\Facades\DB;
  */
 final class ResultApplier
 {
-    public function __construct(private readonly Broadcaster $broadcaster, private readonly PackageChecks $checks) {}
+    public function __construct(
+        private readonly Broadcaster $broadcaster,
+        private readonly PackageChecks $checks,
+        private readonly ProblemCatalog $problems,
+        private readonly Observers $observers,
+    ) {}
 
     /**
      * @param  array{submission_id: string, attempt_no: int, status: string, verdict: string, compile_log?: string,
@@ -34,19 +41,27 @@ final class ResultApplier
             if ($s === null) {
                 return ApplyOutcome::Unknown;
             }
-            if ($r['attempt_no'] !== $s->current_attempt_no) {
+            $a = Attempt::query()->where('submission_id', $s->id)->where('attempt_no', $r['attempt_no'])->lockForUpdate()->first();
+            // A rejudge attempt is newer than the current one and stays in the background until the rejudge is
+            // applied; any other attempt but the current one is stale (fencing).
+            $shadow = $a !== null && $a->rejudge_batch_id !== null && $r['attempt_no'] > $s->current_attempt_no;
+            if ($r['attempt_no'] !== $s->current_attempt_no && ! $shadow) {
                 return ApplyOutcome::Stale;
             }
-            $a = Attempt::query()->where('submission_id', $s->id)->where('attempt_no', $r['attempt_no'])->lockForUpdate()->first();
             if ($a === null) {
                 return ApplyOutcome::Unknown;
+            }
+            if ($shadow && Rejudge::query()->whereKey($a->rejudge_batch_id)->value('status') !== 'running') {
+                return ApplyOutcome::Stale;
             }
             if ($a->status->isFinal()) {
                 return ApplyOutcome::Duplicate;
             }
             $status = SubmissionStatus::from($r['status']);
             $verdict = Verdict::from($r['verdict']);
+            $byOrdinal = [];
             foreach ($r['tests'] as $t) {
+                $byOrdinal[$t['ordinal']] = $t['verdict'];
                 TestResult::query()->insert([
                     'attempt_id' => $a->id,
                     'ordinal' => $t['ordinal'],
@@ -59,20 +74,30 @@ final class ResultApplier
                     'reruns' => $t['reruns'] ?? 0,
                 ]);
             }
+            $score = null;
+            if ($s->scoring === 'points' && $verdict !== Verdict::IE) {
+                $spec = $this->problems->judgingSpecForVersion($a->problem_version_id ?? $s->problem_version_id);
+                $score = Score::of($verdict->value, $byOrdinal, count($spec->tests), $spec->subtasks);
+            }
             $finished = Carbon::parse($r['finished_at']);
             $a->forceFill([
                 'status' => $status,
                 'verdict' => $verdict,
+                'score' => $score,
                 'compile_log' => ($r['compile_log'] ?? '') === '' ? null : $r['compile_log'],
                 'internal_error' => ($r['internal_error'] ?? '') === '' ? null : $r['internal_error'],
                 'worker_id' => $r['worker_id'],
                 'started_at' => $a->started_at ?? $finished,
                 'finished_at' => $finished,
             ])->save();
-            $s->forceFill(['status' => $status, 'verdict' => $verdict])->save();
+            if ($shadow) {
+                return ApplyOutcome::Applied;
+            }
+            $s->forceFill(['status' => $status, 'verdict' => $verdict, 'score' => $score])->save();
             if ($s->package_check_id !== null) {
                 $this->checks->settle($s->package_check_id);
             }
+            $this->observers->changed($s);
             DB::afterCommit(fn () => $this->broadcaster->send(new SubmissionUpdated($s->public_id, $status->value, $verdict->value)));
 
             return ApplyOutcome::Applied;
