@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 ### Added
+- Phase 4 end-to-end path: submit from the problem page, transactional outbox, Redis Streams with priorities,
+  `judge-worker` (Rust) with heartbeats, reclaim and dead letters, result consumer with fencing and at-most-once
+  application, live verdict over Reverb with polling fallback; submission list and page with the test scale.
+- Minimal problems catalogue with three original demo problems; tests stored content-addressed in Garage.
+- `tarazy:reconcile`, chaos script `scripts/chaos/kill.sh` (`make chaos`), browser suite with axe (`make e2e`),
+  PHP coverage report (`make coverage`); CI job `e2e`.
 - Phase 3 sandbox: `sandbox-runner` (Rust) with user/pid/mount/net/ipc/uts/cgroup namespaces, read-only root via
   `pivot_root`, tmpfs work directory, seccomp allow-lists per language and stage, cgroups v2 limits and accounting,
   rlimits, clean environment, cleanup after crashes.

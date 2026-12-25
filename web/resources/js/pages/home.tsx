@@ -7,7 +7,7 @@ import { useT } from '@/lib/i18n';
 // Illustrative scale for the landing page: fixed shape, not data from any real submission.
 const EXAMPLE = Array.from({ length: 40 }, (_, i) => ({
     ms: i < 33 ? 180 + ((i * 137) % 520) : i === 33 ? 1040 : 0,
-    verdict: i < 33 ? ('ok' as const) : i === 33 ? ('tle' as const) : ('pending' as const),
+    verdict: i < 33 ? ('OK' as const) : i === 33 ? ('TLE' as const) : ('pending' as const),
 }));
 
 export default function Home() {
@@ -51,6 +51,8 @@ export default function Home() {
                 </p>
                 <p className="max-w-prose">{t('home.user.next')}</p>
                 <div className="flex flex-wrap gap-3 text-sm">
+                    <Link href="/problems" className="underline underline-offset-4">{t('nav.problems')}</Link>
+                    <Link href="/submissions" className="underline underline-offset-4">{t('nav.submissions')}</Link>
                     <Link href="/settings/profile" className="underline underline-offset-4">{t('home.user.profile')}</Link>
                     <Link href="/settings/security" className="underline underline-offset-4">{t('home.user.security')}</Link>
                     {user.roles.includes('admin') && (

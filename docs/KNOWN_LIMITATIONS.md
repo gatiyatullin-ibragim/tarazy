@@ -12,17 +12,13 @@ Updated at the end of every phase. Each entry: what is missing or weak, the effe
 - **Kazakh interface:** the `kk` locale is wired (switcher, validation, fallback) but its strings are not translated;
   every key falls back to English. Needs a native speaker; tracked for phase 9.
 - **Russian validation messages** cover the rules the app uses now; other Laravel rules fall back to English.
-- **No coverage report yet:** `pcov` is not built into the PHP 8.6 image. Critical-path tests exist; the report
-  arrives in phase 4 together with the submission path.
-- **No axe / Playwright checks in CI yet.** The phase 2 pages were checked by hand with Playwright 1.66.1 in Docker
-  (light, dark, 390 px; no console errors besides the expected COOP warning on plain HTTP). Automated E2E and axe
-  arrive in phase 4.
+- ~~No coverage report~~ and ~~no axe / Playwright in CI~~: resolved in phase 4 (see below).
 - **Mobile admin table** scrolls horizontally instead of reflowing into cards.
 - **Passkeys** (Fortify 1.45 feature) are switched off: not in the brief's scope; noted in ROADMAP.
 - **Login limit counts successful attempts too:** 5 per minute per account and IP, 30 per minute per IP. A shared
   classroom NAT could reach the per-IP limit during a mass sign-in at contest start; to be measured in phase 8.
 - **CI builds the PHP image without a layer cache:** the build step took 2 min 4 s in CI run 51615504624; the whole PHP job took 2 min 13 s in run 51617624953 (issue #9).
-- **Garage** starts in Compose but has no layout, bucket or keys until phase 5 (`make garage-init`).
+- ~~Garage has no layout, bucket or keys~~: `scripts/dev/garage-init.sh` runs in `make up` since phase 4.
 
 ## Phase 3
 - **x86_64 seccomp lists are checked only by CI.** The lists come from aarch64 `strace` plus the x86_64 legacy
@@ -45,6 +41,29 @@ Updated at the end of every phase. Each entry: what is missing or weak, the effe
   plus seccomp profile each; not in scope now.
 - **The runner reaps finished handlers only when a new connection arrives**, so a finished handler stays a zombie
   until then (bounded by `max_pending`). Harmless, but visible in `ps`.
+
+## Phase 4
+- **The judge runs in the development Compose stack next to PostgreSQL.** This is for development and CI only; the
+  brief forbids it in production. The two-VM deployment (worker with only a Redis key and the read-only S3 key) is
+  phase 10.
+- **The web image does not contain `contracts/`;** Compose mounts it at `/contracts`. The production image must copy
+  it (phase 10), otherwise `tarazy:results` refuses to start.
+- **No rejudge yet.** The `jobs.rejudge` stream, attempt numbers, fencing and the trigger rule "back to `queued` only
+  with a new attempt" exist and are tested, but nothing produces rejudges until phase 5/6.
+- **Contest priority is not exercised:** all submissions are practice until contests exist (phase 6), and
+  `CONTEST_MAX_LAG` is not implemented.
+- **Queue position** counts queued submissions with a smaller id; it ignores priority classes and jobs already running.
+- **Dead letters raise no alert yet:** they are logged and the attempt becomes `IE`; alerting is phase 8.
+- **One result-consumer.** Results are a consumer group and could be shared, but every consumer reads the whole
+  `progress` stream, so two consumers would broadcast each progress event twice. Fine for one web VM.
+- **Timeouts are not measured under load:** heartbeat every 5 s, reclaim after 30 s idle, dead letter after 3
+  deliveries are design values; phase 8 measures them.
+- **Browser tests use Chromium only,** one viewport (1280 px) and the Russian interface. 390 px and dark theme are still
+  checked by hand.
+- **Coverage uses Xdebug 3.6.0alpha1** in a separate image stage (ADR-0011 exception), because no stable coverage
+  driver builds on PHP 8.6 yet. Measured on 2026-12-25: 88.6 % of PHP statements (`make coverage`); the critical
+  paths are listed in the CI job summary. Rust has no coverage report.
+- **Process supervision in development** is Compose `restart: unless-stopped`; systemd units arrive with deployment.
 
 ## Residual risks by design
 - Sandbox isolation shares the host kernel (ADR-0003, threat model residual risk 1).

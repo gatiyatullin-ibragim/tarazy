@@ -12,6 +12,9 @@ pub struct Config {
     /// Permission bits of the socket file.
     #[serde(default = "default_socket_mode")]
     pub socket_mode: u32,
+    /// Group of the socket file, so that the worker (a member) can connect while `socket_mode` stays 0660.
+    #[serde(default)]
+    pub socket_gid: Option<u32>,
     /// Client uids accepted by `SO_PEERCRED`. The judge worker's uid, never "everyone".
     pub allowed_uids: Vec<u32>,
     /// Read-only root file system of the sandbox (compilers and interpreters).

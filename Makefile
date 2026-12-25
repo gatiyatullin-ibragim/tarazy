@@ -11,7 +11,7 @@ HOSTILE := cargo test --release --locked -p tarazy-judge --features hostile --te
 RUNS ?= 30
 
 .PHONY: help doctor up down reset deps assets migrate seed hot test test-php test-front lint fix logs sh \
-	judge-image judge-lint judge-test judge-hostile judge-calibrate judge-shell
+	judge-image judge-lint judge-test judge-hostile judge-calibrate judge-shell e2e chaos reconcile coverage
 
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  %-16s %s\n",$$1,$$2}'
@@ -21,11 +21,12 @@ doctor: ## Check that this machine can run the sandbox (kernel, cgroups v2, user
 
 up: ## From a clean clone: create .env, build, install, migrate, start on http://localhost:8080
 	@scripts/dev/init-env.sh
-	$(COMPOSE) build web
+	$(COMPOSE) build web sandbox-runner judge-worker
 	$(MAKE) deps assets
 	$(COMPOSE) up -d --wait postgres valkey mailpit garage
+	@scripts/dev/garage-init.sh
 	$(MAKE) migrate
-	$(COMPOSE) up -d --wait web caddy
+	$(COMPOSE) up -d --wait web reverb outbox-relay result-consumer sandbox-runner judge-worker caddy
 	@echo "Tarazy: http://localhost:8080   mail: http://localhost:8025"
 
 down: ## Stop containers (data volumes are kept)
@@ -78,7 +79,7 @@ sh: ## Shell in the PHP container
 # Judge (Rust). Everything runs in the judge image. The sandbox needs a privileged container with its own
 # cgroup namespace, never docker.sock. See docs/security/sandbox.md.
 judge-image: ## Build the judge image (Rust toolchain + sandbox rootfs)
-	docker build -t tarazy-judge:dev judge
+	docker build --target dev -t tarazy-judge:dev judge
 
 judge-lint: judge-image ## rustfmt check, clippy with warnings denied
 	$(JUDGE) sh -c 'cargo fmt --all --check && cargo clippy --locked --all-targets --all-features -- -D warnings'
@@ -94,3 +95,16 @@ judge-calibrate: judge-image ## Timing spread of a CPU-bound reference (RUNS=30)
 
 judge-shell: judge-image ## Shell in a privileged judge container with sandbox-runner running
 	$(JUDGE) --privileged scripts/in-container.sh bash
+
+e2e: ## Browser suite (Playwright + axe) against the running stack
+	scripts/e2e.sh
+
+chaos: ## Phase 4 acceptance: SIGKILL each pipeline service mid-run, nothing lost or duplicated
+	@for s in judge-worker sandbox-runner result-consumer outbox-relay; do scripts/chaos/kill.sh $$s 6 4 || exit 1; done
+
+reconcile: ## Reconciliation query: every submission final exactly once
+	$(COMPOSE) exec -T web php artisan tarazy:reconcile
+
+coverage: ## PHP coverage (Xdebug): text summary, clover XML and HTML in web/storage/coverage
+	$(COMPOSE) build coverage
+	$(COMPOSE) run --rm -T coverage php artisan test --compact --coverage-text --coverage-clover=storage/coverage/clover.xml --coverage-html=storage/coverage/html

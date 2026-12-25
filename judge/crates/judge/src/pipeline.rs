@@ -22,13 +22,13 @@ pub struct TestCase {
     pub answer: Vec<u8>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Options<'a> {
     pub socket: &'a Path,
     pub manifests: &'a HashMap<String, Manifest>,
     pub language: &'a str,
     pub source: &'a [u8],
-    pub tests: &'a [TestCase],
+    pub tests: &'a dyn Tests,
     pub limits: Limits,
     pub checker: Checker,
     pub stop_on_first_failure: bool,
@@ -58,11 +58,43 @@ pub struct Outcome {
     pub tests: Vec<TestResult>,
 }
 
+/// The runner answered, but refused the request: retrying the same request cannot help.
+#[derive(Debug, thiserror::Error)]
+#[error("runner refused the request: {0}")]
+pub struct Refused(pub String);
+
+/// One request to sandbox-runner. An `io::Error` means the runner was unreachable or the connection broke
+/// (worth retrying); [`Refused`] means it answered no.
 pub fn call(socket: &Path, spec: &RunSpec) -> anyhow::Result<RunReport> {
     match tarazy_runner::request(socket, spec)? {
         Response::Ok { report } => Ok(*report),
-        Response::Rejected { reason } => anyhow::bail!("runner refused the request: {reason}"),
+        Response::Rejected { reason } => Err(Refused(reason).into()),
     }
+}
+
+/// Where test cases come from: memory (the CLI) or a content-addressed cache (the worker), one at a time.
+pub trait Tests {
+    fn len(&self) -> usize;
+    fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+    fn get(&self, index: usize) -> anyhow::Result<TestCase>;
+}
+
+impl Tests for Vec<TestCase> {
+    fn len(&self) -> usize {
+        <[TestCase]>::len(self)
+    }
+    fn get(&self, index: usize) -> anyhow::Result<TestCase> {
+        Ok(self[index].clone())
+    }
+}
+
+/// Progress of one judging, for live updates. Never used to decide a verdict.
+#[derive(Debug)]
+pub enum Event<'a> {
+    Compiling,
+    Running { result: &'a TestResult, total: usize },
 }
 
 fn log_text(r: &RunReport) -> String {
@@ -104,7 +136,7 @@ fn outcome(
     }
 }
 
-pub fn judge(o: &Options<'_>) -> anyhow::Result<Outcome> {
+pub fn judge(o: &Options<'_>, on_event: &mut dyn FnMut(Event<'_>)) -> anyhow::Result<Outcome> {
     let manifest = o
         .manifests
         .get(o.language)
@@ -118,6 +150,7 @@ pub fn judge(o: &Options<'_>) -> anyhow::Result<Outcome> {
     let mut run_files = Vec::new();
     let mut compile_log = String::new();
     if let Some(stage) = &manifest.compile {
+        on_event(Event::Compiling);
         let report = call(
             o.socket,
             &RunSpec {
@@ -155,7 +188,9 @@ pub fn judge(o: &Options<'_>) -> anyhow::Result<Outcome> {
     let mut results = Vec::new();
     let mut overall = Verdict::OK;
     let mut internal_error = String::new();
-    for (i, test) in o.tests.iter().enumerate() {
+    let total = o.tests.len();
+    for i in 0..total {
+        let test = o.tests.get(i)?;
         let spec = RunSpec {
             schema: SPEC_SCHEMA.into(),
             language: o.language.into(),
@@ -165,7 +200,7 @@ pub fn judge(o: &Options<'_>) -> anyhow::Result<Outcome> {
             stdin_b64: spec::encode(&test.input),
             artifacts: vec![],
         };
-        let (report, verdict, reruns) = run_with_reruns(o, &spec, test)?;
+        let (report, verdict, reruns) = run_with_reruns(o, &spec, &test)?;
         if verdict == Verdict::IE {
             internal_error = internal(&report);
         }
@@ -186,6 +221,9 @@ pub fn judge(o: &Options<'_>) -> anyhow::Result<Outcome> {
             },
             reruns,
         });
+        if let Some(last) = results.last() {
+            on_event(Event::Running { result: last, total });
+        }
         if verdict != Verdict::OK && overall == Verdict::OK {
             overall = verdict;
             if o.stop_on_first_failure {

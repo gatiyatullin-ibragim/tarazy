@@ -82,6 +82,8 @@ export default function AppLayout({ children, narrow = false }: { children: Reac
                     <div className="ml-auto flex flex-wrap items-center gap-3 text-sm">
                         {user ? (
                             <>
+                                <Link href="/problems">{t('nav.problems')}</Link>
+                                <Link href="/submissions">{t('nav.submissions')}</Link>
                                 {user.roles.includes('admin') && <Link href="/admin/users">{t('nav.admin')}</Link>}
                                 <Link href="/settings/profile">{t('nav.settings')}</Link>
                                 <Link href="/logout" method="post" as="button" className="text-ink-2 hover:text-ink">

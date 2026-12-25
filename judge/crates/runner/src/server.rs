@@ -49,6 +49,9 @@ pub fn serve(config: &Config) -> anyhow::Result<()> {
         Err(e) => return Err(e.into()),
     }
     let listener = UnixListener::bind(&config.socket)?;
+    if let Some(gid) = config.socket_gid {
+        std::os::unix::fs::chown(&config.socket, None, Some(gid))?;
+    }
     fs::set_permissions(&config.socket, fs::Permissions::from_mode(config.socket_mode))?;
     log(&format!(
         "listening on {} with {} slots, languages: {}",

@@ -22,6 +22,15 @@ Garage in development and production, accessed only through the S3 API so that a
 replace it. We run it unmodified, so AGPL obligations do not reach our code. Two keys: `web-rw` on the web VM,
 `judge-ro` on the judge VM. Content-addressed keys `tests/<sha256>`; the judge verifies the hash after download.
 
+## Client (phase 4, 2026-12-25)
+Neither side uses an AWS SDK. Both need four requests (PUT, HEAD, GET on `tests/<sha256>`), path-style, one region.
+SigV4 for that is about forty lines in PHP (`app/Support/ObjectStore.php`) and in Rust (`judge/crates/worker/src/s3.rs`);
+both are checked against one vector, `contracts/v1/vectors/sigv4-get.txt`, computed independently with Python.
+Reasons: `aws/aws-sdk-php` is a 30 MB dependency for four calls (and its download stalled the phase 4 build), the
+Rust SDK pulls an async runtime into a deliberately synchronous worker, and a smaller dependency tree is a smaller
+supply-chain surface on the judge VM. Price: we own the signing code; anything beyond these four calls (multipart,
+presigned URLs, virtual-host style) is not supported and would be a reason to revisit.
+
 ## Price
 - One more stateful service to back up. Problem packages live only in storage, not in PostgreSQL, so the storage
   backup is part of the restore drill, not an optional extra.

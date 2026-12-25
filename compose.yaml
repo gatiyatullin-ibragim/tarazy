@@ -1,5 +1,6 @@
 # Development stack. `make up` creates .env (secrets generated locally, never committed) and starts everything.
-# Images are pinned by digest (ADR-0011). The judge is not here: it runs on a Linux host or VM (scripts/doctor).
+# Images are pinned by digest (ADR-0011). The judge services (sandbox-runner, judge-worker) are here for development
+# only; production runs them on a separate VM without database access (brief 6.2, phase 10).
 name: tarazy
 
 x-php: &php
@@ -66,13 +67,72 @@ services:
       test: ["CMD-SHELL", "php -r 'exit(0);'"]
       interval: 5s
 
+  # `make coverage` only: the dev image plus Xdebug in coverage mode (never started by `make up`).
+  coverage:
+    <<: *php
+    build:
+      context: .
+      dockerfile: deploy/docker/php/Dockerfile
+      target: coverage
+      args: { UID: "${UID:-1000}", GID: "${GID:-1000}" }
+    image: tarazy-php:coverage
+    profiles: [tools]
+
+  reverb:
+    <<: *php
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+
+  outbox-relay:
+    <<: *php
+    command: ["php", "artisan", "tarazy:outbox-relay"]
+    restart: unless-stopped
+
+  result-consumer:
+    <<: *php
+    command: ["php", "artisan", "tarazy:results", "--consumer=result-consumer"]
+    restart: unless-stopped
+
+  # The only privileged container: namespaces and its own cgroup subtree. Never docker.sock.
+  sandbox-runner:
+    build: { context: ./judge, target: runner }
+    image: tarazy-runner:dev
+    privileged: true
+    cgroup: private
+    volumes:
+      - ./deploy/judge/runner.dev.toml:/etc/tarazy/runner.toml:ro
+      - runner-socket:/run/tarazy
+    restart: unless-stopped
+
+  # Unprivileged (uid 10001), no database credentials: only Redis and the read-only S3 key.
+  judge-worker:
+    build: { context: ./judge, target: worker }
+    image: tarazy-worker:dev
+    init: true
+    environment:
+      TARAZY_REDIS_URL: redis://:${REDIS_PASSWORD}@valkey:6379/0
+      TARAZY_RUNNER_SOCKET: /run/tarazy/runner.sock
+      TARAZY_S3_ENDPOINT: ${S3_ENDPOINT}
+      TARAZY_S3_REGION: ${S3_REGION}
+      TARAZY_S3_BUCKET: ${S3_BUCKET}
+      TARAZY_S3_KEY_ID: ${S3_JUDGE_KEY_ID}
+      TARAZY_S3_SECRET: ${S3_JUDGE_SECRET}
+      TARAZY_WORKER_ID: judge-dev-1
+      TARAZY_SLOTS: "2"
+    volumes:
+      - runner-socket:/run/tarazy
+      - judge-cache:/var/cache/tarazy/tests
+    depends_on:
+      valkey: { condition: service_healthy }
+      sandbox-runner: { condition: service_started }
+    restart: unless-stopped
+
   caddy:
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     volumes:
       - ./deploy/caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
       - ./web/public:/app/public:ro
     ports: ["127.0.0.1:8080:80"]
-    depends_on: [web]
+    depends_on: [web, reverb]
 
   vite:
     profiles: [hot]
@@ -85,6 +145,8 @@ services:
     ports: ["127.0.0.1:5173:5173"]
 
 volumes:
+  runner-socket:
+  judge-cache:
   pgdata:
   valkeydata:
   garagemeta:

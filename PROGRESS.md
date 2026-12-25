@@ -1,6 +1,6 @@
 # Progress
 
-## Current phase: 3 (sandbox and judge CLI) done; next is phase 4
+## Current phase: 4 (end-to-end path) done; next is phase 5
 
 Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommended (PLAN.md §5).
 
@@ -67,9 +67,31 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
   (AMD EPYC 9V74, kernel 7.0.0-azure, 28.6 s). CI calibration 20 × 500 ms: median 459.0 ms, max 481.9, CV 1.14 %.
 - Merged as PR #11.
 
-### Next: phase 4
-- End-to-end path: outbox → Redis Streams → `judge-worker` → `sandbox-runner` → results → live updates.
-  Done when `kill -9` of a worker does not lose a submission. Issues #5 (coverage) and #6 (E2E + axe) belong here.
+### Phase 4 (2026-12-25): end-to-end path
+- Submit in the browser → transaction (submission + attempt #1 + outbox) → `tarazy:outbox-relay` → `jobs.practice` →
+  `judge-worker` (Rust, new crate, unprivileged, no DB credentials) → `sandbox-runner` → `results` →
+  `tarazy:results` (schema check, fencing, at-most-once apply) → Reverb → verdict on the page.
+- Problems module (minimal, phase 5 extends it): three original demo problems with generated tests in Garage,
+  content-addressed `tests/<sha256>`; reference solutions get OK through the real judge.
+- **Acceptance met: `kill -9` does not lose a submission.** `scripts/chaos/kill.sh` submits 6 slow solutions and
+  sends SIGKILL mid-run; checked for `judge-worker`, `sandbox-runner`, `result-consumer` and `outbox-relay`:
+  6/6 OK every time, exactly one attempt and 10 test rows each, reconciliation all zeros. For the worker kill, the
+  2 jobs in progress were redelivered and judged again (`deliveries: 2` in the log).
+- Found by tests and fixed: the status trigger referenced `NEW.current_attempt_no` on the attempts table (plpgsql does
+  not short-circuit `AND`); `currentAttempt` built invalid SQL; a verdict published before the browser subscribed was
+  only picked up by the 5 s poll (now re-read after subscribing); two fields labelled «Язык» on one page; Caddy kept a
+  stale Caddyfile after edits (needs `--force-recreate`, like Garage); the judge dev image target.
+- Tests: 197 Pest (property test: 30 random interleavings of progress, results, redeliveries and rejudges against a
+  sequential model; all 25 status pairs against trigger and enum), 37 Rust, hostile suite still 19/19 after the
+  pipeline refactor, 7 Playwright tests with axe WCAG 2.2 AA (sign-up, mail verification via Mailpit, TOTP 2FA, sign-in,
+  catalogue, OK and WA verdicts by push). PHP line coverage 88.6 % (Xdebug, `make coverage`).
+- Observed in the browser suite on the arm64 dev machine (single runs, not a benchmark): verdict visible 0.4–1.2 s
+  after clicking «Отправить» for A+B. Not measured under load.
+- CI: new job `e2e` (`make up`, `make seed`, chaos for four services, browser suite) behind `ci-gate`; the PHP job now
+  runs Pest with coverage and publishes the report (issues #5, #6).
+
+### Next: phase 5
+- Problems: editor, versions, checkers (including teacher-written ones in the sandbox), 12 original demo problems.
 
 ### Open questions
 - Whether a rented x86_64 VM will be available for phase 8 measurements (asked in phase 8).

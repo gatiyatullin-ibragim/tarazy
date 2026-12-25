@@ -7,16 +7,17 @@ namespace Database\Seeders;
 use App\Modules\Identity\Contracts\Role;
 use App\Modules\Identity\Models\User;
 use App\Modules\Identity\Services\RoleAssignments;
+use App\Modules\Problems\Services\DemoProblems;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
 /**
- * Local demo accounts only. They are fictional and say so in their names; the password comes from DEMO_PASSWORD,
+ * Local demo accounts and demo problems only. They are fictional and say so in their names; the password comes from DEMO_PASSWORD,
  * which `make up` generates into .env. Refuses to run in production.
  */
 final class DatabaseSeeder extends Seeder
 {
-    public function run(RoleAssignments $roles): void
+    public function run(RoleAssignments $roles, DemoProblems $problems): void
     {
         if (app()->isProduction()) {
             throw new RuntimeException('Demo accounts are never created in production.');
@@ -38,5 +39,7 @@ final class DatabaseSeeder extends Seeder
                 $roles->grant($user, $role, null);
             }
         }
+        // Original demo problems; their tests go to object storage (needs `make garage-init`, part of `make up`).
+        $problems->install();
     }
 }
