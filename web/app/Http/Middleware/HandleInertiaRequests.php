@@ -28,6 +28,8 @@ final class HandleInertiaRequests extends Middleware
             'locales' => Locales::supported(),
             't' => fn (): array => self::translations(app()->getLocale()),
             'flash' => ['status' => $request->session()->get('status')],
+            // Public by design (Pusher protocol app key); the browser connects to Reverb on the same origin.
+            'live' => ['key' => is_string($key = config('broadcasting.connections.reverb.key')) ? $key : ''],
         ];
     }
 

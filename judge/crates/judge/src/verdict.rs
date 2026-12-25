@@ -7,10 +7,10 @@
 //! which would otherwise look like RE or TLE (MLE); output beyond the limit ends with SIGXFSZ, which would
 //! look like RE (OLE); a time limit kill would look like RE through SIGKILL (TLE).
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tarazy_runner::{RunReport, Termination};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Verdict {
     OK,
     WA,

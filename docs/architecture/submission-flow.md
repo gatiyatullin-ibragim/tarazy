@@ -1,6 +1,7 @@
 # Submission flow
 
-Status: **phase 0 draft**, the design that phase 4 implements and the chaos tests of phase 8 verify.
+Status: **implemented in phase 4** (2026-12-25). The chaos script `scripts/chaos/kill.sh` (`make chaos`, CI job `e2e`)
+checks the guarantees below with `SIGKILL`; phase 8 adds load. Differences from the phase 0 draft are listed at the end.
 
 ## Happy path
 
@@ -78,6 +79,23 @@ stateDiagram-v2
 
 `failed` always carries verdict `IE`. Transitions are enforced twice: by an `enum` transition table in the
 `Submissions` module and by a `CHECK`-backed trigger in PostgreSQL, and both are tested with every forbidden pair.
+
+## As built in phase 4 (differences from the draft)
+
+| Draft | Phase 4 | Why |
+|---|---|---|
+| `POST /submissions` answers `202` with JSON | `POST /problems/{slug}/submissions` answers a redirect to the submission page (Inertia); a retry with the same `Idempotency-Key` redirects to the same submission | the page is the client |
+| progress read by a consumer group | `progress` is read with plain `XREAD` from the newest entry; nothing is acknowledged | progress is lossy by design; a consumer restart simply skips old events |
+| lag cached for 1 s | `XINFO GROUPS` on the three job streams per practice submission | cheap at our rate; caching is phase 8 if measurements ask for it |
+| `CONTEST_MAX_LAG` | not yet: contests arrive in phase 6 | |
+| scoreboard cells updated with the result | not yet (phase 6) | |
+| — | results that fail the schema, or fail to apply 5 times, are parked in `results.invalid` and acknowledged, with an error log | one poisoned message must not block the stream |
+| — | the browser gets `submission.progress` and `submission.updated` on `private-submissions.{id}`; after subscribing it re-reads the page once, and polls every 5 s while unfinished | a verdict published before the subscription is not lost; the database stays the truth |
+| — | a redelivered job's progress starts at `seq = deliveries × 10⁶`, so the page restarts the scale instead of mixing two runs | |
+
+Reconciliation (`php artisan tarazy:reconcile`, `make reconcile`) checks: no unpublished outbox rows, no unfinished
+submissions older than `--idle`, the submission equals its current attempt, gapless test results, judged attempts have
+results. Exit code 1 if any count is not zero.
 
 ## Verdict priority (draft, fixed and tested in phase 3)
 

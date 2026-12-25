@@ -1,0 +1,45 @@
+# End to end on a clean machine: `make up` and `make seed` exactly as documented, then the phase 4 acceptance
+# (brief §14: "kill -9 of a worker does not lose a submission") and the browser suite (Playwright + axe).
+# The sandbox runs privileged inside the hosted VM, as in the judge job; no self-hosted runner (brief §9).
+name: e2e
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: make up (clean clone → running stack)
+        run: make up
+      - name: make seed
+        run: make seed
+      - name: Chaos — SIGKILL judge-worker mid-run
+        run: scripts/chaos/kill.sh judge-worker 6 4
+      - name: Chaos — SIGKILL sandbox-runner mid-run
+        run: scripts/chaos/kill.sh sandbox-runner 6 4
+      - name: Chaos — SIGKILL result-consumer mid-run
+        run: scripts/chaos/kill.sh result-consumer 6 4
+      - name: Chaos — SIGKILL outbox-relay mid-run
+        run: scripts/chaos/kill.sh outbox-relay 6 4
+      - name: Browser suite (Playwright + axe)
+        env:
+          CI: "true"
+        run: scripts/e2e.sh
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+      - name: Screenshots, and traces of failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results
+          path: e2e/results
+          retention-days: 7

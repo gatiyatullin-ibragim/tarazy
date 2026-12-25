@@ -1,6 +1,9 @@
 # Development: plain HTTP on localhost:8080. Production TLS and HSTS live in deploy/caddy/Caddyfile (phase 10).
 :80 {
 	root * /app/public
+	# Reverb (WebSocket) on the same origin, so CSP connect-src 'self' covers it.
+	@reverb path /app/* /apps/*
+	reverse_proxy @reverb reverb:8080
 	encode zstd gzip
 	php_fastcgi web:9000 {
 		root /app/public

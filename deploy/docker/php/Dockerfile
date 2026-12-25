@@ -32,3 +32,23 @@ ARG UID=1000
 ARG GID=1000
 RUN groupadd -g "${GID}" app 2>/dev/null || true; useradd -m -u "${UID}" -g "${GID}" app 2>/dev/null || true
 USER ${UID}:${GID}
+
+# Coverage only (make coverage, CI php job): Xdebug in coverage mode. 3.6.0alpha1 is the first Xdebug that builds on
+# PHP 8.6 (3.5.3 refuses >= 8.6, pcov 1.0.12 does not compile); never part of the web or worker images (ADR-0011).
+FROM dev AS coverage
+ARG XDEBUG_VERSION=3.6.0alpha1
+ARG XDEBUG_SHA256=e4f1ad4de249cb1f64173bbace2ae6d5974537053830a6b16e0f1f19c6fa2f3c
+ARG UID=1000
+ARG GID=1000
+USER root
+RUN set -eux; \
+    curl -fsSL -o /tmp/xdebug.tar.gz "https://github.com/xdebug/xdebug/archive/refs/tags/${XDEBUG_VERSION}.tar.gz"; \
+    echo "${XDEBUG_SHA256}  /tmp/xdebug.tar.gz" | sha256sum -c -; \
+    docker-php-source extract; \
+    mkdir -p /usr/src/php/ext/xdebug; \
+    tar xzf /tmp/xdebug.tar.gz -C /usr/src/php/ext/xdebug --strip-components=1; \
+    docker-php-ext-install -j"$(nproc)" xdebug; \
+    docker-php-source delete; \
+    rm -f /tmp/xdebug.tar.gz; \
+    echo 'xdebug.mode=coverage' > /usr/local/etc/php/conf.d/zz-coverage.ini
+USER ${UID}:${GID}

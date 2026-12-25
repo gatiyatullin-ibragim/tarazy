@@ -3,9 +3,9 @@
 An online judge for university programming courses and contests: students submit code, an isolated Rust sandbox
 runs it against hidden tests, and the verdict arrives live.
 
-> **Status: phase 3 of 10.** Accounts, two-factor sign-in, roles and the audit log work in the web app. The sandbox
-> and the `judge` command-line tool work and pass the hostile suite; they are not yet connected to the web app
-> (phase 4). Problems and contests do not exist yet. Start with [the plan](docs/PLAN.md) and
+> **Status: phase 4 of 10.** Sign in, open one of three demo problems, submit C++ or Python, and watch the verdict
+> arrive on the page from the sandboxed judge. `kill -9` of any pipeline service loses nothing (checked in CI).
+> The problem editor (phase 5) and contests (phase 6) do not exist yet. Start with [the plan](docs/PLAN.md) and
 > [the architecture overview](docs/architecture/overview.md). Русская версия: [README.ru.md](README.ru.md).
 
 ## What is interesting here
@@ -14,8 +14,8 @@ runs it against hidden tests, and the verdict arrives live.
   is stated, not hidden ([ADR-0003](docs/adr/0003-own-sandbox.md), [threat model](docs/security/threat-model.md)).
 - **No lost or duplicated submissions**, by design rather than by hope: transactional outbox, at-least-once delivery,
   idempotent results, fencing against stale attempts ([submission flow](docs/architecture/submission-flow.md)).
-- **Numbers you can reproduce.** Every performance figure will link to raw data and the command that produced it.
-  There are no figures yet, because nothing has been measured.
+- **Numbers you can reproduce.** Every performance figure links to raw data and the command that produced it.
+  Load has not been measured yet (phase 8).
 
 ## Run it
 Requirements: Docker with Compose v2, GNU make, bash, openssl. Nothing else on the host.
@@ -24,7 +24,11 @@ git clone https://github.com/gatiyatullin-ibragim/tarazy && cd tarazy
 make up      # generates .env with random secrets, builds, migrates: http://localhost:8080, mail at :8025
 make seed    # optional fictional demo accounts (demo-*@example.test), password = DEMO_PASSWORD in .env
 make test    # Pest: unit, contract, architecture, feature (real PostgreSQL); frontend type check and build
+make e2e     # browser tests with axe; needs `make up` and `make seed`
+make chaos   # SIGKILL worker, runner, consumer and relay mid-run; every submission still judged exactly once
 ```
+`make up` starts the judge (`sandbox-runner` in a privileged container, `judge-worker` unprivileged) next to the web
+app for development only; production keeps them on a separate machine without database access.
 The first administrator is made from the console: `docker compose run --rm web php artisan tarazy:role you@example.test admin`.
 
 ## Check your machine for the sandbox

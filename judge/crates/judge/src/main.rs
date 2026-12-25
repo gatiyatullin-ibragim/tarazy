@@ -112,16 +112,19 @@ fn run(cli: Cli) -> anyhow::Result<ExitCode> {
                 memory_kib: memory_mib * 1024,
                 output_kib,
             };
-            let outcome = pipeline::judge(&pipeline::Options {
-                socket: &cli.socket,
-                manifests: &manifests,
-                language: &lang,
-                source: &source,
-                tests: &tests,
-                limits,
-                checker,
-                stop_on_first_failure: !all,
-            })?;
+            let outcome = pipeline::judge(
+                &pipeline::Options {
+                    socket: &cli.socket,
+                    manifests: &manifests,
+                    language: &lang,
+                    source: &source,
+                    tests: &tests,
+                    limits,
+                    checker,
+                    stop_on_first_failure: !all,
+                },
+                &mut |_| {},
+            )?;
             if json {
                 println!("{}", serde_json::to_string_pretty(&outcome)?);
             } else {

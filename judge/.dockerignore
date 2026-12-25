@@ -1,1 +1,8 @@
+# Build context: only what the release stages compile and ship.
 *
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!crates/
+!languages/
+crates/**/target

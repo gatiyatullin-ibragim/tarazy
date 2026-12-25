@@ -168,6 +168,19 @@ return [
             'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
         ],
 
+        // Redis Streams shared with judge-worker: same database as the worker, no key prefix, so stream
+        // names are exactly jobs.contest, jobs.practice, jobs.rejudge, results, progress.
+        'streams' => [
+            'url' => env('REDIS_URL'),
+            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'username' => env('REDIS_USERNAME'),
+            'password' => env('REDIS_PASSWORD'),
+            'port' => env('REDIS_PORT', '6379'),
+            'database' => env('REDIS_STREAMS_DB', '0'),
+            'read_timeout' => 10,
+            'options' => ['prefix' => ''],
+        ],
+
         'cache' => [
             'url' => env('REDIS_URL'),
             'host' => env('REDIS_HOST', '127.0.0.1'),

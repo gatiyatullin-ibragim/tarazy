@@ -29,6 +29,10 @@ Working notes for any Claude Code session on this repository. Read this, then `P
 | `make judge-lint` / `make judge-test` | rustfmt + clippy `-D warnings` / judge unit, property, contract tests | phase 3 |
 | `make judge-hostile` | brief 6.5 hostile suite against a real `sandbox-runner` in a privileged container | phase 3 |
 | `make judge-calibrate` / `make judge-shell` | timing spread (`RUNS=30`) / shell with the runner up, `judge run …` | phase 3 |
+| `make e2e` | Playwright + axe (WCAG 2.2 AA) against the running stack, in the pinned Playwright image | phase 4 |
+| `make chaos` / `make reconcile` | SIGKILL each pipeline service mid-run and check nothing is lost or duplicated / the reconciliation query | phase 4 |
+| `make coverage` | Pest with Xdebug coverage; report in `web/storage/coverage` | phase 4 |
+| `docker compose exec web php artisan tarazy:demo-submit <email> <slug> <lang> <file> [--count=N]` | submit through the real intake (dev only) | phase 4 |
 
 ## Layout (target; directories appear in the phase noted)
 | Path | Contents | Phase |
@@ -64,3 +68,8 @@ A module never touches another module's tables.
 - Seccomp denials show in `dmesg` as `audit: type=1326 … syscall=N` (inside the privileged container). aarch64 and
   x86_64 numbers differ; the x86_64 lists are exercised only by the CI `judge` job.
 - Hostile tests run with `--test-threads=1`: the leftover checks assume only the test's own runs exist.
+- Bind-mounted single files (Caddyfile, garage.toml) go stale after edits or `git checkout`: `docker compose up -d
+  --force-recreate <service>`.
+- Pest uses Redis database 15 for streams (`REDIS_STREAMS_DB` in `phpunit.xml`); the judges read database 0.
+- After editing an unmerged migration: `php artisan migrate:rollback --step=N` then `migrate`, not `migrate:fresh`
+  (keeps the accounts created by hand).

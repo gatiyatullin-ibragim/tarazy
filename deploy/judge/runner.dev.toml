@@ -1,0 +1,12 @@
+# sandbox-runner in the development stack (compose service sandbox-runner). Production: phase 10.
+socket = "/run/tarazy/runner.sock"
+socket_mode = 0o660
+# judge-worker runs as 10001:10001 (judge/Dockerfile, stage worker)
+socket_gid = 10001
+allowed_uids = [10001]
+rootfs = "/opt/tarazy/rootfs"
+runs_dir = "/var/lib/tarazy/runs"
+languages_dir = "/etc/tarazy/languages"
+# Two slots on CPUs 1 and 2; CPU 0 stays for everything else. Docker Desktop and CI runners have at least 4.
+cpus = [1, 2]
+uid_base = 200000

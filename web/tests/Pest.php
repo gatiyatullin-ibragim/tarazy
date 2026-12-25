@@ -10,6 +10,8 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature');
 
+require_once __DIR__.'/Feature/Submissions/helpers.php';
+
 /** A verified user with the given roles (student is always included, as for a self-registered account). */
 function userWith(Role ...$roles): User
 {

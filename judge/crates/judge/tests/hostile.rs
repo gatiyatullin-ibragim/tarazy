@@ -40,21 +40,24 @@ fn manifests() -> &'static HashMap<String, Manifest> {
 }
 
 fn judge_with(lang: &str, source: &str, input: &str, answer: &str, limits: Limits) -> Outcome {
-    let tests = [TestCase {
+    let tests = vec![TestCase {
         name: "t".into(),
         input: input.into(),
         answer: answer.into(),
     }];
-    pipeline::judge(&Options {
-        socket: &socket(),
-        manifests: manifests(),
-        language: lang,
-        source: source.as_bytes(),
-        tests: &tests,
-        limits,
-        checker: Checker::Tokens,
-        stop_on_first_failure: true,
-    })
+    pipeline::judge(
+        &Options {
+            socket: &socket(),
+            manifests: manifests(),
+            language: lang,
+            source: source.as_bytes(),
+            tests: &tests,
+            limits,
+            checker: Checker::Tokens,
+            stop_on_first_failure: true,
+        },
+        &mut |_| {},
+    )
     .expect("judge")
 }
 

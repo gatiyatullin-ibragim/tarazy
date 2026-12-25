@@ -1,0 +1,31 @@
+[package]
+name = "tarazy-worker"
+description = "judge-worker: takes jobs from Redis Streams, judges them through sandbox-runner, publishes results. Unprivileged, no database access."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "judge-worker"
+path = "src/main.rs"
+
+[dependencies]
+tarazy-runner = { path = "../runner" }
+tarazy-judge = { path = "../judge" }
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+thiserror.workspace = true
+redis.workspace = true
+ureq.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+hex.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

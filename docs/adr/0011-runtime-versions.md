@@ -44,6 +44,14 @@ What happened when the pinned versions met each other while building the skeleto
 | No setup action offers PHP 8.6.1 yet | CI runs PHP inside the same image as local development |
 | `pcov` (coverage) is not built yet | coverage report arrives with phase 4, recorded in KNOWN_LIMITATIONS |
 
+## Phase 4 findings (2026-12-25)
+| Finding | Consequence |
+|---|---|
+| pcov 1.0.12 does not compile on PHP 8.6 (`INI_STR` is gone); Xdebug 3.5.3 refuses PHP ≥ 8.6 | **Exception to "stable only":** Xdebug 3.6.0alpha1 (tag tarball, SHA-256 pinned) in a separate `coverage` image stage, used only by `make coverage` and the CI coverage step. Never in the web or worker images. Move to the first stable 3.6 or to pcov when either supports 8.6. |
+| Playwright 1.66.1 image (digest pinned) and `@axe-core/playwright` 4.14.1 | browser tests run in that image on the Compose network (`scripts/e2e.sh`) |
+| laravel/reverb 1.15.0, laravel-echo 2.6.5, pusher-js 8.6.0 | live updates; Reverb runs on the web side, the browser connects on the same origin through Caddy |
+| redis-rs 1.8.5, ureq 3.6.0, hmac 0.13.0, sha2 0.11.3 in the worker | no AWS SDK: SigV4 is ~40 lines on each side (ADR-0010) |
+
 ## Price
 - PHP 8.6 is five weeks old; we may hit extension or tool gaps first.
 - Staying on PostgreSQL 18 means one major upgrade during the project's life.
