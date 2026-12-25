@@ -1,6 +1,6 @@
 # Progress
 
-## Current phase: 4 (end-to-end path) done; next is phase 5
+## Current phase: 5 (problems) done; next is phase 6
 
 Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommended (PLAN.md §5).
 
@@ -90,8 +90,38 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
 - CI: new job `e2e` (`make up`, `make seed`, chaos for four services, browser suite) behind `ci-gate`; the PHP job now
   runs Pest with coverage and publishes the report (issues #5, #6).
 
-### Next: phase 5
-- Problems: editor, versions, checkers (including teacher-written ones in the sandbox), 12 original demo problems.
+### Phase 5 (2026-12-25): problems
+- **Acceptance met: a problem is created and published without the console.** The browser test `author.spec.ts`
+  signs in as the demo teacher, creates a problem, writes the statement with formulas (live preview), adds a
+  validator, three tests and two author solutions (OK, WA), runs the package check on the real judges, publishes,
+  and finds the problem in the catalogue with its formulas rendered as MathML. axe finds no violations on every page.
+- Versions (ADR-0013): `problem_versions` with one draft per problem; triggers freeze published versions, their tests,
+  subtasks and solutions; submissions record `problem_version_id` (composite FK). Data migrated from phase 4.
+- Teacher checkers: manifest `checker-cpp20`, run by the unchanged runner as `./main input.txt output.txt answer.txt`
+  (0 OK, 1/2 WA, else IE). Job kind `validate` for validators. Contract changes: `checker.language` +
+  `checker.source_sha256` instead of `binary_sha256`; new schema `problem-package`.
+- Package check: validator + every author solution as ordinary submissions; publication only with a passed check on
+  the current fingerprint. Teacher pages: list, create, zip import, editor (statement, limits, checker, validator,
+  tests, samples, subtasks, solutions, catalogue, check and publish). Every action audited.
+- Statement: CommonMark with `html_input: escape`, math extension, symfony/html-sanitizer allow-list; Temml in the
+  browser with inline styles stripped (CSP).
+- Safe zip import: in-memory, strict names, no links or devices, entry/size/ratio caps, header sizes verified.
+- Catalogue: search, topic, difficulty, solved/unsolved filters; solved status through `Problems\Contracts\SolvedStatus`
+  implemented by Submissions (dependency inversion; the architecture test still passes).
+- **12 original demo problems** on a scales theme, difficulty 1–5, every checker kind, subtasks in three, a custom
+  checker in one; each with a strict validator, C++/Python author solutions and deliberately wrong/slow ones.
+  `make demo-check`: all 12 passed on the arm64 dev machine, 40.6 s for all (one run, not a benchmark); also in CI.
+- Found by tests and fixed: a corrupted deflate stream made `fread` warn, which became a 500 (fuzz test; now a clear
+  refusal); `tests/1.in` next to `tests/01.in` silently dropped one file; `migrate:fresh` keeps functions, so trigger
+  functions are `CREATE OR REPLACE`; the editor kept stale sample flags after a save (browser screenshot; components
+  are now keyed by their data); a demo generator ran out of the 256 MiB test memory limit.
+- Tests: 274 Pest (XSS vectors, archive attacks, two fuzz tests for archives and manifests, a markdown fuzz test,
+  access rules, immutability in the database), 42 Rust (property tests for language manifests and job parsing),
+  hostile suite 22/22 (custom checker cannot be spoofed; crashing, looping, forking, networked checkers give IE;
+  validator mode), 12 Playwright tests.
+
+### Next: phase 6
+- Contests: ICPC and IOI rules, scoreboard with freeze, rejudge, contest priority.
 
 ### Open questions
 - Whether a rented x86_64 VM will be available for phase 8 measurements (asked in phase 8).

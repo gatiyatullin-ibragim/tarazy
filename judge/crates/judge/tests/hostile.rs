@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
-use tarazy_judge::pipeline::{self, Options, Outcome, TestCase, call};
+use tarazy_judge::pipeline::{self, Check, Options, Outcome, TestCase, call};
 use tarazy_judge::verdict::{Checker, Verdict};
 use tarazy_runner::language::Manifest;
 use tarazy_runner::spec::{self, InputFile, SPEC_SCHEMA};
@@ -53,7 +53,7 @@ fn judge_with(lang: &str, source: &str, input: &str, answer: &str, limits: Limit
             source: source.as_bytes(),
             tests: &tests,
             limits,
-            checker: Checker::Tokens,
+            checker: Check::Builtin(Checker::Tokens),
             stop_on_first_failure: true,
         },
         &mut |_| {},
@@ -595,6 +595,131 @@ int main(){
 "#;
         let o = judge_with("cpp20-gcc", src, "", "42", LIMITS);
         assert_eq!(verdict(&o), Verdict::WA, "{o:?}");
+    });
+}
+
+fn judge_checked(lang: &str, source: &str, tests: &[(&str, &str)], checker: Check) -> Outcome {
+    let tests: Vec<TestCase> = tests
+        .iter()
+        .enumerate()
+        .map(|(i, (input, answer))| TestCase {
+            name: format!("{}", i + 1),
+            input: (*input).into(),
+            answer: (*answer).into(),
+        })
+        .collect();
+    pipeline::judge(
+        &Options {
+            socket: &socket(),
+            manifests: manifests(),
+            language: lang,
+            source: source.as_bytes(),
+            tests: &tests,
+            limits: LIMITS,
+            checker,
+            stop_on_first_failure: false,
+        },
+        &mut |_| {},
+    )
+    .expect("judge")
+}
+
+fn program(source: &str) -> Check {
+    Check::Program {
+        language: "checker-cpp20".into(),
+        source: source.as_bytes().into(),
+    }
+}
+
+/// Accepts any pair of numbers whose sum is the answer (several correct outputs per test).
+const PAIR_CHECKER: &str = r#"#include <cstdio>
+int main(int argc, char** argv) {
+  if (argc != 4) return 3;
+  std::FILE* in = std::fopen(argv[1], "r"); std::FILE* out = std::fopen(argv[2], "r"); std::FILE* ans = std::fopen(argv[3], "r");
+  if (!in || !out || !ans) return 3;
+  long long s, x, y;
+  if (std::fscanf(ans, "%lld", &s) != 1) return 3;
+  if (std::fscanf(out, "%lld %lld", &x, &y) != 2) return 1;
+  return x + y == s && x >= 0 && y >= 0 ? 0 : 1;
+}
+"#;
+
+#[test]
+fn custom_checker_decides_and_participant_cannot_spoof_it() {
+    with_neighbour(|| {
+        // Two different correct outputs, one wrong, one that tries to talk to the checker.
+        let tests = [("", "10"), ("", "10"), ("", "10"), ("", "10")];
+        let ok_a = judge_checked("python3", "print(3, 7)\n", &tests, program(PAIR_CHECKER));
+        assert_eq!(ok_a.verdict, Verdict::OK, "{ok_a:?}");
+        let ok_b = judge_checked("python3", "print(10, 0)\n", &tests, program(PAIR_CHECKER));
+        assert_eq!(ok_b.verdict, Verdict::OK, "{ok_b:?}");
+        let wa = judge_checked("python3", "print(5, 4)\n", &tests[..1], program(PAIR_CHECKER));
+        assert_eq!(wa.verdict, Verdict::WA, "{wa:?}");
+        let spoof = r#"
+import os
+for name in ("answer.txt", "output.txt", "/work/answer.txt", "verdict"):
+    try:
+        with open(name, "w") as f: f.write("0 0\n")
+    except OSError: pass
+print("exit 0; OK")
+"#;
+        let s = judge_checked("python3", spoof, &tests[..1], program(PAIR_CHECKER));
+        assert_eq!(s.verdict, Verdict::WA, "{s:?}");
+    });
+}
+
+#[test]
+fn hostile_or_broken_checker_is_ie_and_contained() {
+    with_neighbour(|| {
+        let ok = "print(3, 7)\n";
+        let tests = [("", "10")];
+        let cases = [
+            ("crash", "int main(){ int* p = nullptr; return *p; }\n"),
+            ("loop", "int main(){ for(;;){} }\n"),
+            ("fork", "#include <unistd.h>\nint main(){ for(;;) fork(); }\n"),
+            ("exit 7", "int main(){ return 7; }\n"),
+            (
+                "reads system files",
+                "#include <cstdio>\nint main(){ return std::fopen(\"/etc/shadow\",\"r\") ? 0 : 5; }\n",
+            ),
+            (
+                "network",
+                "#include <sys/socket.h>\nint main(){ return socket(AF_INET, SOCK_STREAM, 0) >= 0 ? 0 : 5; }\n",
+            ),
+        ];
+        for (name, checker) in cases {
+            let o = judge_checked("python3", ok, &tests, program(checker));
+            assert_eq!(o.verdict, Verdict::IE, "{name}: {o:?}");
+            assert!(
+                o.internal_error.starts_with("checker failed on test 1"),
+                "{name}: {}",
+                o.internal_error
+            );
+        }
+        let o = judge_checked("python3", ok, &tests, program("int main( { }\n"));
+        assert_eq!(o.verdict, Verdict::IE, "{o:?}");
+        assert!(
+            o.internal_error.starts_with("checker does not compile"),
+            "{}",
+            o.internal_error
+        );
+    });
+}
+
+#[test]
+fn validator_mode_checks_exit_codes_on_every_test() {
+    with_neighbour(|| {
+        // Valid input: one integer 1..=100 and nothing else.
+        let validator = r"
+import sys
+data = sys.stdin.read().split()
+ok = len(data) == 1 and data[0].isdigit() and 1 <= int(data[0]) <= 100
+sys.exit(0 if ok else 1)
+";
+        let tests = [("5\n", ""), ("0\n", ""), ("50\n", ""), ("1 2\n", "")];
+        let o = judge_checked("python3", validator, &tests, Check::ExitCode);
+        let verdicts: Vec<Verdict> = o.tests.iter().map(|t| t.verdict).collect();
+        assert_eq!(verdicts, [Verdict::OK, Verdict::RE, Verdict::OK, Verdict::RE], "{o:?}");
     });
 }
 

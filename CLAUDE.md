@@ -33,6 +33,8 @@ Working notes for any Claude Code session on this repository. Read this, then `P
 | `make chaos` / `make reconcile` | SIGKILL each pipeline service mid-run and check nothing is lost or duplicated / the reconciliation query | phase 4 |
 | `make coverage` | Pest with Xdebug coverage; report in `web/storage/coverage` | phase 4 |
 | `docker compose exec web php artisan tarazy:demo-submit <email> <slug> <lang> <file> [--count=N]` | submit through the real intake (dev only) | phase 4 |
+| `make demo-check` | package check of the 12 demo problems through the running judges (CI runs it too) | phase 5 |
+| `docker compose exec web php artisan tarazy:demo-problems [--only=slug] [--export=DIR]` | install demo packages (idempotent) / write them as zips | phase 5 |
 
 ## Layout (target; directories appear in the phase noted)
 | Path | Contents | Phase |
@@ -71,5 +73,10 @@ A module never touches another module's tables.
 - Bind-mounted single files (Caddyfile, garage.toml) go stale after edits or `git checkout`: `docker compose up -d
   --force-recreate <service>`.
 - Pest uses Redis database 15 for streams (`REDIS_STREAMS_DB` in `phpunit.xml`); the judges read database 0.
+- Demo problems are packages in `web/database/demo/problems/<slug>/`; `tests.php` generates tests with a seeded PHP
+  reference. Changing a generator changes the tests and makes the next install a new version.
+- Trigger functions use `CREATE OR REPLACE FUNCTION`: `migrate:fresh` drops tables, not functions.
+- After changing judge languages or the worker: `docker compose build sandbox-runner judge-worker` and recreate them;
+  after PHP changes recreate `outbox-relay` and `result-consumer` (long-running).
 - After editing an unmerged migration: `php artisan migrate:rollback --step=N` then `migrate`, not `migrate:fresh`
   (keeps the accounts created by hand).

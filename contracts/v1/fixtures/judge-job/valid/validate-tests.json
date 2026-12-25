@@ -1,0 +1,33 @@
+{
+  "schema": "tarazy.judge-job/1",
+  "submission_id": "01J9ZQ4V8K3M5N7P9R1S3T5V7W",
+  "attempt_no": 1,
+  "priority": "rejudge",
+  "kind": "validate",
+  "language": "cpp20-gcc",
+  "source": "#include <cstdio>\nint main(){long long a,b;std::scanf(\"%lld %lld\",&a,&b);std::printf(\"%lld\\n\",a+b);}\n",
+  "limits": {
+    "cpu_ms": 1000,
+    "wall_ms": 3000,
+    "memory_kib": 262144,
+    "output_kib": 65536
+  },
+  "tests": [
+    {
+      "ordinal": 1,
+      "input_sha256": "9c6cde9b3d98e1e34bc73bd3297b7c762fc8dc3f6915faf67045ed765389f404",
+      "answer_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0"
+    },
+    {
+      "ordinal": 2,
+      "subtask_no": 1,
+      "input_sha256": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+      "answer_sha256": "9c6cde9b3d98e1e34bc73bd3297b7c762fc8dc3f6915faf67045ed765389f404"
+    }
+  ],
+  "stop_on_first_failure": false,
+  "checker": {
+    "kind": "tokens"
+  },
+  "enqueued_at": "2026-12-24T09:15:00Z"
+}

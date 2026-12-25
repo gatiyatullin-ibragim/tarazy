@@ -15,3 +15,13 @@ export function useT(): (key: string, replace?: Replacements) => string {
         return s;
     };
 }
+
+/** Topic label: a known topic is translated, any other is shown as the author wrote it. */
+export function useTopic(): (topic: string) => string {
+    const t = useT();
+    return (topic) => {
+        const key = `topic.${topic}`;
+        const label = t(key);
+        return label === key ? topic : label;
+    };
+}

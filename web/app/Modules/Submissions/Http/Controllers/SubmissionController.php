@@ -61,7 +61,7 @@ final class SubmissionController
 
     public function index(Request $request, ProblemCatalog $problems): Response
     {
-        $rows = Submission::query()->where('user_id', self::userId($request))
+        $rows = Submission::query()->where('user_id', self::userId($request))->where('kind', 'solution')
             ->orderByDesc('id')->limit(100)
             ->get(['id', 'public_id', 'problem_id', 'language', 'status', 'verdict', 'created_at']);
         $titles = $problems->summaries(array_values(array_unique($rows->map(fn (Submission $s): int => $s->problem_id)->all())));
@@ -83,7 +83,7 @@ final class SubmissionController
         // Someone else's submission does not exist for this user (no 403 that would confirm the id).
         abort_unless($submission->user_id === self::userId($request), 404);
         $attempt = $submission->currentAttempt();
-        $spec = $problems->judgingSpec($submission->problem_id);
+        $spec = $problems->judgingSpecForVersion($submission->problem_version_id);
         $problem = $problems->summaries([$submission->problem_id])[$submission->problem_id] ?? null;
 
         return Inertia::render('submissions/show', [

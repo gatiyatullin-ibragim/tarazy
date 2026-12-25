@@ -84,6 +84,7 @@ export default function AppLayout({ children, narrow = false }: { children: Reac
                             <>
                                 <Link href="/problems">{t('nav.problems')}</Link>
                                 <Link href="/submissions">{t('nav.submissions')}</Link>
+                                {(user.roles.includes('teacher') || user.roles.includes('admin')) && <Link href="/teach/problems">{t('nav.teach')}</Link>}
                                 {user.roles.includes('admin') && <Link href="/admin/users">{t('nav.admin')}</Link>}
                                 <Link href="/settings/profile">{t('nav.settings')}</Link>
                                 <Link href="/logout" method="post" as="button" className="text-ink-2 hover:text-ink">

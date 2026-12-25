@@ -1,10 +1,22 @@
 import { Head, router, usePage } from '@inertiajs/react';
 import { useState } from 'react';
+import { Difficulty } from '@/components/Difficulty';
+import { Statement } from '@/components/Statement';
 import { Button, Card, Notice } from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
-import { useT } from '@/lib/i18n';
+import { useT, useTopic } from '@/lib/i18n';
 
-type Problem = { slug: string; title: string; statement: string; cpu_ms: number; memory_kib: number; checker: string };
+type Problem = {
+    slug: string;
+    title: string;
+    version: number;
+    statement_html: string;
+    cpu_ms: number;
+    memory_kib: number;
+    checker: string;
+    topics: string[];
+    difficulty: number;
+};
 type Sample = { ordinal: number; input: string; answer: string };
 type Language = { id: string; name: string };
 
@@ -12,6 +24,7 @@ const LANG_KEY = 'tarazy.language';
 
 export default function ProblemShow({ problem, samples, languages }: { problem: Problem; samples: Sample[]; languages: Language[] }) {
     const t = useT();
+    const topic_ = useTopic();
     const { errors } = usePage().props as { errors?: Record<string, string> };
     const [language, setLanguage] = useState(() => {
         const saved = window.localStorage.getItem(LANG_KEY);
@@ -49,12 +62,20 @@ export default function ProblemShow({ problem, samples, languages }: { problem: 
             <article className="grid gap-8">
                 <header className="grid gap-2">
                     <h1 className="text-2xl font-semibold tracking-tight">{problem.title}</h1>
-                    <p className="num font-mono text-sm text-ink-2">
-                        {t('problems.limits', { ms: problem.cpu_ms, mib: Math.round(problem.memory_kib / 1024) })}
-                        {problem.checker === 'float' && ` · ${t('problems.float')}`}
+                    <p className="num flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-sm text-ink-2">
+                        <span>
+                            {t('problems.limits', { ms: problem.cpu_ms, mib: Math.round(problem.memory_kib / 1024) })}
+                            {problem.checker === 'float' && ` · ${t('problems.float')}`}
+                        </span>
+                        <Difficulty level={problem.difficulty} />
+                        {problem.topics.map((topic) => (
+                            <span key={topic} className="rounded border border-line px-1.5 py-0.5 font-sans text-xs">
+                                {topic_(topic)}
+                            </span>
+                        ))}
                     </p>
                 </header>
-                <div className="max-w-prose whitespace-pre-line leading-relaxed">{problem.statement}</div>
+                <Statement html={problem.statement_html} />
                 {samples.length > 0 && (
                     <section className="grid gap-4">
                         <h2 className="text-lg font-semibold">{t('problems.samples')}</h2>

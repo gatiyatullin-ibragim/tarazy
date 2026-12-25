@@ -58,7 +58,8 @@ echo "chaos: checks"
 check "new submissions" "SELECT count(*) FROM submissions WHERE id > $since" "$COUNT"
 check "judged OK" "SELECT count(*) FROM submissions WHERE id > $since AND status = 'judged' AND verdict = 'OK'" "$COUNT"
 check "attempts per submission > 1" "SELECT count(*) FROM (SELECT submission_id FROM submission_attempts WHERE submission_id > $since GROUP BY submission_id HAVING count(*) <> 1) x" "0"
-check "test rows per attempt <> 10" "SELECT count(*) FROM (SELECT a.id FROM submission_attempts a LEFT JOIN submission_test_results t ON t.attempt_id = a.id WHERE a.submission_id > $since GROUP BY a.id HAVING count(t.ordinal) <> 10) x" "0"
+# Every attempt has one result row per test of the version it was judged against.
+check "attempts without one row per test" "SELECT count(*) FROM (SELECT a.id FROM submission_attempts a JOIN submissions s ON s.id = a.submission_id LEFT JOIN submission_test_results t ON t.attempt_id = a.id WHERE a.submission_id > $since GROUP BY a.id, s.problem_version_id HAVING count(t.ordinal) <> (SELECT count(*) FROM problem_tests pt WHERE pt.version_id = s.problem_version_id)) x" "0"
 if compose exec -T web php artisan tarazy:reconcile --idle=0 >/dev/null; then echo "  ok    tarazy:reconcile"; else echo "  FAIL  tarazy:reconcile"; fail=1; fi
 redelivered=$(compose logs --since "$started_at" judge-worker 2>/dev/null | grep '"msg":"judged"' | grep -vc '"deliveries":1,' || true)
 echo "chaos: judged after a redelivery (worker log, this run): $redelivered"

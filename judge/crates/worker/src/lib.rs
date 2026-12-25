@@ -19,6 +19,7 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
+use messages::{CheckSpec, Kind};
 use redis::Connection;
 use serde_json::json;
 use tarazy_judge::pipeline::{self, Event, Refused, TestCase, Tests};
@@ -317,6 +318,33 @@ impl Slot {
         }
     }
 
+    /// The pipeline's checker for a validated job. A checker program's source comes from storage like the tests
+    /// (cache, then S3, hash checked); if it cannot be fetched the attempt fails with IE.
+    fn checker(&self, job: &Job) -> Result<pipeline::Check, Box<JudgeResult>> {
+        let Ok(check) = job.check() else {
+            unreachable!("validated before")
+        };
+        Ok(match check {
+            CheckSpec::Builtin(c) => pipeline::Check::Builtin(c),
+            CheckSpec::ExitCode => pipeline::Check::ExitCode,
+            CheckSpec::Program {
+                language,
+                source_sha256,
+            } => match self.config.cache.get(&source_sha256) {
+                Ok(source) => pipeline::Check::Program { language, source },
+                Err(e) => {
+                    return Err(Box::new(JudgeResult::failed(
+                        &job.submission_id,
+                        job.attempt_no,
+                        &self.consumer,
+                        &format!("checker source {source_sha256}: {e:#}"),
+                        now(),
+                    )));
+                }
+            },
+        })
+    }
+
     fn judge(&mut self, job: &Job, deliveries: u64) -> JudgeResult {
         if let Err(e) = job.validate() {
             return JudgeResult::failed(
@@ -327,8 +355,9 @@ impl Slot {
                 now(),
             );
         }
-        let Ok(checker) = job.checker() else {
-            unreachable!("validated above")
+        let checker = match self.checker(job) {
+            Ok(c) => c,
+            Err(failed) => return *failed,
         };
         let mut seq = deliveries * 1_000_000;
         let mut emit = |con: &mut Connection, stage: Stage, test: Option<ProgressTest>, total: Option<u32>| {
@@ -359,6 +388,7 @@ impl Slot {
         let tests = JobTests {
             job,
             cache: &self.config.cache,
+            answers: job.kind != Kind::Validate,
         };
         let total = job.tests.len() as u32;
         let mut attempt = 0;
@@ -373,8 +403,8 @@ impl Slot {
                     source: job.source.as_bytes(),
                     tests: &tests,
                     limits,
-                    checker,
-                    stop_on_first_failure: job.stop_on_first_failure,
+                    checker: checker.clone(),
+                    stop_on_first_failure: job.stop_on_first_failure && job.kind != Kind::Validate,
                 },
                 &mut |event| match event {
                     Event::Compiling => emit(con, Stage::Compiling, None, None),
@@ -459,6 +489,8 @@ fn now() -> String {
 struct JobTests<'a> {
     job: &'a Job,
     cache: &'a s3::Cache,
+    /// Validation never reads answers, so they are not downloaded.
+    answers: bool,
 }
 
 impl Tests for JobTests<'_> {
@@ -470,7 +502,11 @@ impl Tests for JobTests<'_> {
         Ok(TestCase {
             name: t.ordinal.to_string(),
             input: self.cache.get(&t.input_sha256)?,
-            answer: self.cache.get(&t.answer_sha256)?,
+            answer: if self.answers {
+                self.cache.get(&t.answer_sha256)?
+            } else {
+                Vec::new()
+            },
         })
     }
 }

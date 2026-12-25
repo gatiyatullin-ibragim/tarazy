@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Modules\Submissions\Providers;
 
+use App\Modules\Problems\Contracts\SolvedStatus;
 use App\Modules\Submissions\Broadcasting\SubmissionChannel;
 use App\Modules\Submissions\Console\OutboxRelayCommand;
 use App\Modules\Submissions\Console\ReconcileCommand;
 use App\Modules\Submissions\Console\ResultsCommand;
+use App\Modules\Submissions\Services\SubmissionSolvedStatus;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
@@ -16,6 +18,11 @@ use Illuminate\Support\ServiceProvider;
 
 final class SubmissionsServiceProvider extends ServiceProvider
 {
+    public function register(): void
+    {
+        $this->app->singleton(SolvedStatus::class, SubmissionSolvedStatus::class);
+    }
+
     public function boot(): void
     {
         $this->loadRoutesFrom(__DIR__.'/../routes.php');

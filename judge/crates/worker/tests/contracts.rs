@@ -29,8 +29,7 @@ fn fixtures(contract: &str, kind: &str) -> Vec<(PathBuf, String)> {
 fn valid_jobs_parse() {
     for (p, t) in fixtures("judge-job", "valid") {
         let job: Job = serde_json::from_str(&t).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
-        // Shape is valid; whether this worker can run it (custom checker: not yet) is a separate question.
-        let _ = job.validate();
+        job.validate().unwrap_or_else(|e| panic!("{}: {e}", p.display()));
     }
 }
 

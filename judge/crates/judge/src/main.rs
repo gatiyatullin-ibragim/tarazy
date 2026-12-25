@@ -44,6 +44,12 @@ enum Command {
         /// exact | tokens | float:<eps>
         #[arg(long, default_value = "tokens")]
         checker: tarazy_judge::verdict::Checker,
+        /// A checker program (C++ source, manifest `checker-cpp20`) instead of a built-in checker
+        #[arg(long, conflicts_with = "validate")]
+        checker_program: Option<PathBuf>,
+        /// Validate the tests instead: a test passes when the program exits 0 (answers are ignored)
+        #[arg(long)]
+        validate: bool,
         /// Run every test instead of stopping at the first failure
         #[arg(long)]
         all: bool,
@@ -101,9 +107,19 @@ fn run(cli: Cli) -> anyhow::Result<ExitCode> {
             memory_mib,
             output_kib,
             checker,
+            checker_program,
+            validate,
             all,
             json,
         } => {
+            let checker = match (checker_program, validate) {
+                (Some(path), _) => pipeline::Check::Program {
+                    language: "checker-cpp20".into(),
+                    source: std::fs::read(path)?,
+                },
+                (None, true) => pipeline::Check::ExitCode,
+                (None, false) => pipeline::Check::Builtin(checker),
+            };
             let source = std::fs::read(&source)?;
             let tests = pipeline::load_tests(&tests)?;
             let limits = tarazy_runner::Limits {
@@ -121,7 +137,7 @@ fn run(cli: Cli) -> anyhow::Result<ExitCode> {
                     tests: &tests,
                     limits,
                     checker,
-                    stop_on_first_failure: !all,
+                    stop_on_first_failure: !all && !validate,
                 },
                 &mut |_| {},
             )?;

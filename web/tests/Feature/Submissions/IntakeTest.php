@@ -85,7 +85,7 @@ it('validates language and source size', function (): void {
 });
 
 it('does not accept submissions to unpublished or unknown problems', function (): void {
-    $this->problem->forceFill(['is_published' => false])->save();
+    unpublish($this->problem);
     submitAs($this, (string) Str::uuid())->assertNotFound();
 });
 

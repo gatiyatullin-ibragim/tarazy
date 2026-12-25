@@ -1,0 +1,19 @@
+{
+  "schema": "tarazy.problem-package/1",
+  "slug": "weight-queries",
+  "title": "Учёт на складе",
+  "topics": ["data-structures"],
+  "difficulty": 4,
+  "limits": { "cpu_ms": 1000, "memory_kib": 262144, "output_kib": 16384 },
+  "checker": { "kind": "tokens" },
+  "validator": { "language": "python3", "source": "validator.py" },
+  "samples": [1],
+  "subtasks": [
+    { "title": "n, q ≤ 1000", "points": 40, "tests": "1-5" },
+    { "title": "n, q ≤ 200 000", "points": 60, "tests": "1-9" }
+  ],
+  "solutions": [
+    { "language": "cpp20-gcc", "source": "solutions/main.cpp", "expected": "OK" },
+    { "language": "cpp20-gcc", "source": "solutions/naive.cpp", "expected": "TLE" }
+  ]
+}

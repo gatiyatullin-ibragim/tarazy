@@ -22,7 +22,8 @@ pub enum Kind {
     #[default]
     Judge,
     CustomRun,
-    PackageCheck,
+    /// Run a test validator on every input; a test is valid when it exits 0.
+    Validate,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -64,8 +65,20 @@ pub struct JobChecker {
     pub kind: CheckerKind,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub float_epsilon: Option<f64>,
+    /// Custom only: checker manifest id (`checker-cpp20`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub binary_sha256: Option<String>,
+    pub language: Option<String>,
+    /// Custom only: checker source in object storage.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_sha256: Option<String>,
+}
+
+/// What decides a finished run, as the job asks for it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum CheckSpec {
+    Builtin(Checker),
+    Program { language: String, source_sha256: String },
+    ExitCode,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -161,24 +174,43 @@ impl Job {
                 return Err(JobError::Sha);
             }
         }
-        if self.kind != Kind::Judge {
-            return Err(JobError::Unsupported(
-                "custom runs and package checks arrive in phase 5",
-            ));
+        if self.kind == Kind::CustomRun {
+            return Err(JobError::Unsupported("custom runs are not implemented yet"));
         }
-        self.checker()?;
+        self.check()?;
         Ok(())
     }
 
-    pub fn checker(&self) -> Result<Checker, JobError> {
+    /// Validation jobs ignore the checker (a test passes when the validator exits 0), but its shape is still
+    /// checked, as the schema does.
+    pub fn check(&self) -> Result<CheckSpec, JobError> {
+        let declared = self.declared_checker()?;
+        Ok(if self.kind == Kind::Validate {
+            CheckSpec::ExitCode
+        } else {
+            declared
+        })
+    }
+
+    fn declared_checker(&self) -> Result<CheckSpec, JobError> {
         match self.checker.kind {
-            CheckerKind::Exact => Ok(Checker::Exact),
-            CheckerKind::Tokens => Ok(Checker::Tokens),
+            CheckerKind::Exact => Ok(CheckSpec::Builtin(Checker::Exact)),
+            CheckerKind::Tokens => Ok(CheckSpec::Builtin(Checker::Tokens)),
             CheckerKind::Float => match self.checker.float_epsilon {
-                Some(e) if e > 0.0 && e.is_finite() => Ok(Checker::Float(e)),
+                Some(e) if e > 0.0 && e.is_finite() => Ok(CheckSpec::Builtin(Checker::Float(e))),
                 _ => Err(JobError::Unsupported("float checker needs a positive float_epsilon")),
             },
-            CheckerKind::Custom => Err(JobError::Unsupported("custom checkers arrive in phase 5")),
+            CheckerKind::Custom => match (&self.checker.language, &self.checker.source_sha256) {
+                (Some(language), Some(sha)) if language.starts_with("checker-") && valid_sha256(sha) => {
+                    Ok(CheckSpec::Program {
+                        language: language.clone(),
+                        source_sha256: sha.clone(),
+                    })
+                }
+                _ => Err(JobError::Unsupported(
+                    "custom checker needs a checker-* language and a source_sha256",
+                )),
+            },
         }
     }
 }

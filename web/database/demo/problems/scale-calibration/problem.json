@@ -1,0 +1,16 @@
+{
+  "schema": "tarazy.problem-package/1",
+  "slug": "scale-calibration",
+  "title": "Поверка весов",
+  "topics": ["math"],
+  "difficulty": 3,
+  "limits": { "cpu_ms": 1000, "memory_kib": 262144, "output_kib": 1024 },
+  "checker": { "kind": "float", "float_epsilon": 0.000001 },
+  "validator": { "language": "python3", "source": "validator.py" },
+  "samples": [1],
+  "solutions": [
+    { "language": "cpp20-gcc", "source": "solutions/main.cpp", "expected": "OK" },
+    { "language": "python3", "source": "solutions/main.py", "expected": "OK" },
+    { "language": "python3", "source": "solutions/through-zero.py", "expected": "WA" }
+  ]
+}

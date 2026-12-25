@@ -1,0 +1,26 @@
+{
+  "schema": "tarazy.problem-package/1",
+  "slug": "mean-mass",
+  "title": "Средняя масса",
+  "limits": {
+    "cpu_ms": 60000,
+    "wall_ms": 2000,
+    "memory_kib": 65536,
+    "output_kib": 1024
+  },
+  "checker": {
+    "kind": "float",
+    "float_epsilon": 1e-06
+  },
+  "validator": {
+    "language": "python3",
+    "source": "validator.py"
+  },
+  "solutions": [
+    {
+      "language": "python3",
+      "source": "solutions/main.py",
+      "expected": "OK"
+    }
+  ]
+}

@@ -16,6 +16,11 @@ use Illuminate\Support\Carbon;
  * @property string $public_id
  * @property int $user_id
  * @property int $problem_id
+ * @property int $problem_version_id
+ * @property string $kind solution | author_solution | validation
+ * @property int|null $package_check_id
+ * @property string|null $package_role solution name (author_solution) or "validator"
+ * @property string|null $expected_verdict
  * @property string $language
  * @property string $source
  * @property string $source_sha256

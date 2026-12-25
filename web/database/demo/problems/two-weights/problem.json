@@ -1,0 +1,16 @@
+{
+  "schema": "tarazy.problem-package/1",
+  "slug": "two-weights",
+  "title": "Две гири",
+  "topics": ["math"],
+  "difficulty": 1,
+  "limits": { "cpu_ms": 1000, "memory_kib": 262144, "output_kib": 1024 },
+  "checker": { "kind": "tokens" },
+  "validator": { "language": "python3", "source": "validator.py" },
+  "samples": [1],
+  "solutions": [
+    { "language": "cpp20-gcc", "source": "solutions/main.cpp", "expected": "OK" },
+    { "language": "python3", "source": "solutions/main.py", "expected": "OK" },
+    { "language": "cpp20-gcc", "source": "solutions/int32.cpp", "expected": "WA" }
+  ]
+}

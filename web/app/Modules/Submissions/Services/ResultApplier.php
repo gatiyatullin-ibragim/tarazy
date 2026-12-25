@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ResultApplier
 {
-    public function __construct(private readonly Broadcaster $broadcaster) {}
+    public function __construct(private readonly Broadcaster $broadcaster, private readonly PackageChecks $checks) {}
 
     /**
      * @param  array{submission_id: string, attempt_no: int, status: string, verdict: string, compile_log?: string,
@@ -70,6 +70,9 @@ final class ResultApplier
                 'finished_at' => $finished,
             ])->save();
             $s->forceFill(['status' => $status, 'verdict' => $verdict])->save();
+            if ($s->package_check_id !== null) {
+                $this->checks->settle($s->package_check_id);
+            }
             DB::afterCommit(fn () => $this->broadcaster->send(new SubmissionUpdated($s->public_id, $status->value, $verdict->value)));
 
             return ApplyOutcome::Applied;
