@@ -14,6 +14,8 @@ return [
     'submissions_per_minute' => (int) env('SUBMISSIONS_PER_MINUTE', 6),
     // Practice submissions are refused with 503 above this consumer-group lag (submission-flow.md).
     'practice_max_lag' => (int) env('PRACTICE_MAX_LAG', 500),
+    // Contest submissions are refused only far later: practice is throttled first (brief §5.3).
+    'contest_max_lag' => (int) env('CONTEST_MAX_LAG', 5000),
     's3' => [
         'endpoint' => env('S3_ENDPOINT', 'http://garage:3900'),
         'region' => env('S3_REGION', 'garage'),

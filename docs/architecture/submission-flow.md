@@ -87,8 +87,8 @@ stateDiagram-v2
 | `POST /submissions` answers `202` with JSON | `POST /problems/{slug}/submissions` answers a redirect to the submission page (Inertia); a retry with the same `Idempotency-Key` redirects to the same submission | the page is the client |
 | progress read by a consumer group | `progress` is read with plain `XREAD` from the newest entry; nothing is acknowledged | progress is lossy by design; a consumer restart simply skips old events |
 | lag cached for 1 s | `XINFO GROUPS` on the three job streams per practice submission | cheap at our rate; caching is phase 8 if measurements ask for it |
-| `CONTEST_MAX_LAG` | not yet: contests arrive in phase 6 | |
-| scoreboard cells updated with the result | not yet (phase 6) | |
+| `CONTEST_MAX_LAG` | phase 6: `CONTEST_MAX_LAG` (default 5000) against `PRACTICE_MAX_LAG` (500); a contest submission goes to `jobs.contest` with the contest's pinned problem version | practice is refused long before a contest is |
+| scoreboard cells updated with the result | phase 6: `SubmissionObserver` implementations (Scoreboard's `Cells`) are called inside the result transaction (ADR-0014) | the scoreboard never disagrees with results |
 | — | results that fail the schema, or fail to apply 5 times, are parked in `results.invalid` and acknowledged, with an error log | one poisoned message must not block the stream |
 | — | the browser gets `submission.progress` and `submission.updated` on `private-submissions.{id}`; after subscribing it re-reads the page once, and polls every 5 s while unfinished | a verdict published before the subscription is not lost; the database stays the truth |
 | — | a redelivered job's progress starts at `seq = deliveries × 10⁶`, so the page restarts the scale instead of mixing two runs | |
@@ -96,6 +96,24 @@ stateDiagram-v2
 Reconciliation (`php artisan tarazy:reconcile`, `make reconcile`) checks: no unpublished outbox rows, no unfinished
 submissions older than `--idle`, the submission equals its current attempt, gapless test results, judged attempts have
 results. Exit code 1 if any count is not zero.
+
+## Rejudge as built in phase 6 (ADR-0014)
+
+The state diagram above shows a rejudge that moves the submission back to `queued`. Contests do it differently, so
+that the jury sees the result before anyone else:
+
+1. `POST /teach/contests/{id}/rejudge` creates a `rejudge_batches` row and, for every final submission of the chosen
+   problems, a background attempt `n+1` with `rejudge_batch_id` set and the problem version to judge, plus an outbox
+   row for `jobs.rejudge`. The submission keeps `current_attempt_no = n`: participants, the scoreboard and the API
+   still see attempt `n`.
+2. The result consumer stores the result on attempt `n+1` only. Fencing still applies: a result for a cancelled batch,
+   or for an attempt that is no longer the newest, is Stale.
+3. The preview compares attempt `n` with `n+1` per submission and the standings computed from both fact sets.
+4. `POST …/rejudge/{batch}/apply` with `confirm` accepted: refused until every item is final; then, in one
+   transaction, `current_attempt_no` moves to `n+1` for every item whose new result is not IE, the replaced results
+   are kept in the batch, the scoreboard is recomputed and the action is audited. The status trigger allows any
+   transition on `submissions` when `current_attempt_no` increases.
+5. `tarazy:reconcile` gained `rejudge_attempts_not_final`: background attempts of running batches that are not final.
 
 ## Verdict priority (draft, fixed and tested in phase 3)
 

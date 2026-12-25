@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 ### Added
+- Phase 6 contests: ICPC and IOI rules (subtask points), groups, participants with extra time, pinned problem
+  versions, problems hidden from the catalogue for contests, freeze now / end now / unfreeze, announcements and
+  questions to the jury, contest priority with `CONTEST_MAX_LAG`, every jury action audited.
+- Live scoreboard that never shows frozen results to participants (API, page, HTML, WebSocket), with the
+  participant's own live row; CSV export with formula escaping.
+- Rejudge with a preview of changed verdicts and places, applied only after a separate confirmation (ADR-0014).
+- Scoreboard property test (incremental equals full recompute) and the contest browser test `contest.spec.ts`.
 - Phase 5 problems: versions with immutable published versions, teacher pages (create, zip import, editor with live
   Markdown + formula preview, tests, samples, subtasks, author solutions), teacher-written C++ checkers in the
   sandbox, test validators, package check on the judges before publication, audit of every teacher action.
@@ -35,6 +42,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ### Changed
 - Contract `judge-job` v1: `kind` is `judge | custom_run | validate`; a custom checker is `language` + `source_sha256`
   (was `binary_sha256`). Nothing was deployed with the old shape.
+- Problem page and contest problem page share one component; the teacher area has tabs (problems, contests, groups).
+
+### Fixed
+- Practice jobs were sent with `stop_on_first_failure = false` since phase 5, so the judge ran every test after the
+  first failure; the intake now sets `kind` explicitly.
 
 ### Phase 0–1
 - Plan, architecture diagrams, ADR 0001–0012, threat model, `make doctor`, three design directions; direction A chosen.

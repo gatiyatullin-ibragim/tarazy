@@ -36,6 +36,11 @@ final class ReconcileCommand extends Command
                 SELECT count(*) FROM submission_attempts a WHERE a.status = 'judged' AND a.verdict <> 'CE'
                   AND NOT EXISTS (SELECT 1 FROM submission_test_results t WHERE t.attempt_id = a.id)
                 SQL),
+            // Background attempts of an open rejudge must finish too (a cancelled rejudge may leave them behind).
+            'rejudge_attempts_not_final' => DB::scalar(<<<'SQL'
+                SELECT count(*) FROM submission_attempts a JOIN rejudge_batches b ON b.id = a.rejudge_batch_id
+                WHERE b.status = 'running' AND a.status NOT IN ('judged', 'failed') AND a.created_at < now() - make_interval(secs => ?)
+                SQL, [$idle]),
             'test_results_with_gaps' => DB::scalar(<<<'SQL'
                 SELECT count(*) FROM (SELECT attempt_id FROM submission_test_results GROUP BY attempt_id
                   HAVING max(ordinal) <> count(*)) g

@@ -48,9 +48,10 @@ Working notes for any Claude Code session on this repository. Read this, then `P
 
 ## Module boundaries (web)
 Allowed dependencies (enforced by a Pest architecture test from phase 2):
-`Groups→Identity`, `Problems→Identity`, `Contests→Problems,Groups`, `Submissions→Problems,Contests`,
+`Groups→Identity`, `Problems→Identity`, `Contests→Problems,Groups,Identity`, `Submissions→Problems,Contests`,
 `Scoreboard→Contests,Submissions`, `Integrity→Submissions`; every module may call `Audit\Contracts\AuditLog`.
-A module never touches another module's tables.
+A module never touches another module's tables. A module that must react to another's changes declares an observer
+interface in its own `Contracts` (`SubmissionObserver`, `ContestObserver`) and the listener implements it (ADR-0014).
 
 ## Judge boundaries
 - `judge-worker` has no database credentials and no privileges.
@@ -78,5 +79,8 @@ A module never touches another module's tables.
 - Trigger functions use `CREATE OR REPLACE FUNCTION`: `migrate:fresh` drops tables, not functions.
 - After changing judge languages or the worker: `docker compose build sandbox-runner judge-worker` and recreate them;
   after PHP changes recreate `outbox-relay` and `result-consumer` (long-running).
+- Demo accounts: `demo-student`, `demo-student02`, `demo-student03`, `demo-teacher`, `demo-admin` `@example.test`.
+  `contest.spec.ts` signs in four of them (the teacher and three students) once each, and waits up to two minutes
+  for the contest it creates to start (the server refuses a start in the past).
 - After editing an unmerged migration: `php artisan migrate:rollback --step=N` then `migrate`, not `migrate:fresh`
   (keeps the accounts created by hand).

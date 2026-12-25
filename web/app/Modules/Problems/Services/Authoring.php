@@ -142,11 +142,12 @@ final class Authoring implements ProblemAuthoring
     }
 
     /** @param  list<string>  $topics */
-    public function updateCatalogue(Problem $problem, array $topics, int $difficulty, Authenticatable $actor, ?string $ip): void
+    public function updateCatalogue(Problem $problem, array $topics, int $difficulty, Authenticatable $actor, ?string $ip, ?bool $listed = null): void
     {
-        $before = ['topics' => $problem->topics, 'difficulty' => $problem->difficulty];
-        $problem->update(['topics' => $topics, 'difficulty' => $difficulty]);
-        $this->record($actor, 'problem.catalogue_updated', $problem, null, ['before' => $before, 'after' => ['topics' => $topics, 'difficulty' => $difficulty]], $ip);
+        $listed ??= $problem->listed;
+        $before = ['topics' => $problem->topics, 'difficulty' => $problem->difficulty, 'listed' => $problem->listed];
+        $problem->update(['topics' => $topics, 'difficulty' => $difficulty, 'listed' => $listed]);
+        $this->record($actor, 'problem.catalogue_updated', $problem, null, ['before' => $before, 'after' => ['topics' => $topics, 'difficulty' => $difficulty, 'listed' => $listed]], $ip);
     }
 
     /**

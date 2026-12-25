@@ -21,6 +21,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $compile_log
  * @property string|null $internal_error
  * @property string|null $worker_id
+ * @property int|null $score
+ * @property int|null $problem_version_id version a rejudge judges against (null: the submission's)
+ * @property int|null $rejudge_batch_id set for attempts of a rejudge; current only once the rejudge is applied
  * @property Carbon|null $started_at
  * @property Carbon|null $finished_at
  */
@@ -50,6 +53,7 @@ final class Attempt extends Model
             'status' => SubmissionStatus::class,
             'verdict' => Verdict::class,
             'attempt_no' => 'integer',
+            'score' => 'integer',
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
         ];

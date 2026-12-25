@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  * @property list<string> $topics
  * @property int $difficulty
  * @property int|null $published_version_id
+ * @property bool $listed false: reachable only through contests
  * @property ProblemVersion|null $publishedVersion
  * @property ProblemVersion|null $draft
  */
@@ -59,6 +60,6 @@ final class Problem extends Model
 
     protected function casts(): array
     {
-        return ['difficulty' => 'integer', 'topics' => PgTextArray::class];
+        return ['difficulty' => 'integer', 'topics' => PgTextArray::class, 'listed' => 'boolean'];
     }
 }

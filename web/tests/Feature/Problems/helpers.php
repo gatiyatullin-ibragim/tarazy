@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Problems\Models\Problem;
 use App\Modules\Problems\Services\DemoProblems;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 /** An in-memory S3 bucket behind Http::fake: PUT stores, HEAD/GET read; requests must be signed. */
@@ -61,4 +62,10 @@ function zipOf(array $files, ?Closure $tweak = null): string
 function demoFiles(string $slug = 'two-weights'): array
 {
     return app(DemoProblems::class)->files($slug);
+}
+
+/** How many audit entries carry this action. */
+function audits(string $action): int
+{
+    return DB::table('audit_log')->where('action', $action)->count();
 }

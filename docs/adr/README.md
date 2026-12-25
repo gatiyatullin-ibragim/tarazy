@@ -11,12 +11,13 @@ which the decision should be revisited. Status values: `proposed` (phase 0 draft
 | [0004](0004-redis-streams.md) | Redis Streams instead of RabbitMQ or Kafka | accepted |
 | [0005](0005-transactional-outbox.md) | Transactional outbox | accepted |
 | [0006](0006-delivery-idempotency.md) | At-least-once delivery, exactly-once effect, fencing | accepted |
-| [0007](0007-scoreboard-storage.md) | Scoreboard as incrementally maintained cells | accepted |
+| [0007](0007-scoreboard-storage.md) | Scoreboard as incrementally maintained cells | accepted, amended by 0014 |
 | [0008](0008-inertia.md) | Inertia instead of a separate SPA | accepted |
 | [0009](0009-no-laravel-rust.md) | Not using Laravel Rust | accepted |
 | [0010](0010-object-storage.md) | Object storage for test files | accepted |
 | [0011](0011-runtime-versions.md) | Runtime versions and the upgrade rule | accepted |
 | [0012](0012-design-direction.md) | Interface direction "Прибор" | accepted |
 | [0013](0013-problem-versions-and-package-check.md) | Problem versions, teacher checkers, package check | accepted |
+| [0014](0014-contest-scoreboard-and-rejudge.md) | Contest scoreboard from submission facts, rejudge with preview | accepted |
 
 Template: [0000-template.md](0000-template.md).

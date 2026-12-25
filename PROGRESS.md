@@ -1,6 +1,6 @@
 # Progress
 
-## Current phase: 5 (problems) done; next is phase 6
+## Current phase: 6 (contests) done; next is phase 7
 
 Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommended (PLAN.md §5).
 
@@ -120,8 +120,37 @@ Phase 0 approved by the owner on 2026-12-24 with decisions D1–D7 as recommende
   hostile suite 22/22 (custom checker cannot be spoofed; crashing, looping, forking, networked checkers give IE;
   validator mode), 12 Playwright tests.
 
-### Next: phase 6
-- Contests: ICPC and IOI rules, scoreboard with freeze, rejudge, contest priority.
+### Phase 6 (2026-12-25): contests, scoreboard, freeze, rejudge
+- **Acceptance met: the scoreboard property test and the contest E2E pass.** `ScoreboardPropertyTest` (16 seeds ×
+  45 random events) compares incremental cells with a full recompute after every step; two deliberate bugs each made
+  it fail. `contest.spec.ts` (8 steps, real judges, axe on every page): a teacher makes a group and an ICPC contest,
+  three demo students take part, a question gets a public answer, the freeze hides a late solve from another student
+  (page and API) but not from its author or the jury, a rejudge shows its preview and applies after confirmation,
+  the contest ends, unfreezes and exports CSV. 46 s and 1.5 min in two runs on the dev machine, most of it waiting
+  for the start.
+- Modules: Groups (new), Contests (new), Scoreboard (new); Submissions and Problems extended. Edges stay inside the
+  architecture test; Contests now also depends on Identity (`Directory`: verified accounts by e-mail, names).
+- ADR-0014: cells keep per-submission facts, observers instead of direct calls, rejudge through shadow attempts,
+  per-contest version in the cache key. ADR-0007 amended.
+- ICPC and IOI (subtask points or share of passed tests), per-participant extra time, freeze now, end now, unfreeze
+  after the end, announcements, questions to the jury, pinned problem versions, unlisted problems for contests,
+  CSV with formula escaping, audit of every jury action, contest priority and `CONTEST_MAX_LAG`.
+- Frontend: contest list, contest page with a server-time timer and own results, contest problem page (shared
+  `ProblemView`), live scoreboard (Reverb event → API re-read, 30 s polling fallback), jury pages (settings,
+  problems, participants, announcements, questions, all submissions, rejudge with preview), groups, listed toggle.
+- Found by tests and fixed: two submissions in the same second were ordered by their random public ids, so an OK
+  could count before the WA sent just before it (a flaky rejudge test; facts now carry the order of arrival, unit
+  test with the expected penalty added). The property test could not see it: both sides shared the tie-break.
+  Practice jobs were sent with `stop_on_first_failure = false` since phase 5, because the
+  model did not know the database default of `kind` (regression test added); the rejudge lost the old results after
+  applying (now kept in the batch); a stale `Cells` singleton held the previous broadcaster in tests; latent
+  brass-coloured small text failed axe colour contrast (now only borders are brass, as the tokens say).
+- Checks: 324 Pest tests, Larastan 9 with no errors, Pint, tsc, ESLint; 20 Playwright tests; `make chaos` (four
+  services) and `make demo-check` (12/12) pass. Judge code not changed.
+
+### Next: phase 7
+- Similarity (Rust `similarity-worker`, no database access), administration, audit viewer; verified on synthetic
+  plagiarism sets (PLAN.md §4).
 
 ### Open questions
 - Whether a rented x86_64 VM will be available for phase 8 measurements (asked in phase 8).

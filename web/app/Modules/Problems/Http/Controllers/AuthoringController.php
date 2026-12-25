@@ -101,6 +101,7 @@ final class AuthoringController
                 'public_id' => $problem->public_id,
                 'topics' => $problem->topics,
                 'difficulty' => $problem->difficulty,
+                'listed' => $problem->listed,
                 'published_version' => $problem->publishedVersion?->number,
             ],
             'version' => [
@@ -188,10 +189,11 @@ final class AuthoringController
             'topics' => ['present', 'array', 'max:8'],
             'topics.*' => ['string', 'max:32', self::SLUG, 'distinct'],
             'difficulty' => ['required', 'integer', 'between:1,5'],
+            'listed' => ['sometimes', 'boolean'],
         ]);
         /** @var list<string> $topics */
         $topics = array_values($data['topics']);
-        $this->authoring->updateCatalogue($problem, $topics, (int) $data['difficulty'], self::user($request), $request->ip());
+        $this->authoring->updateCatalogue($problem, $topics, (int) $data['difficulty'], self::user($request), $request->ip(), $request->has('listed') ? $request->boolean('listed') : null);
 
         return back()->with('status', 'problems.saved');
     }

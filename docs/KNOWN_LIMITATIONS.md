@@ -72,8 +72,8 @@ Updated at the end of every phase. Each entry: what is missing or weak, the effe
 - **The checker is recompiled for every judged submission.** No cache of compiled checkers yet (ADR-0013).
 - **Only C++20 checkers;** validators and author solutions may use any supported language. Interactive problems are
   out of scope (brief §4).
-- **Subtask scoring is stored but not shown:** points per subtask are part of the version and the package format;
-  computing scores from test results belongs to contests (phase 6). Practice shows the verdict of the whole problem.
+- **Subtask scores are computed only in IOI contests** (since phase 6). Practice shows the verdict of the whole
+  problem and stops at the first failed test.
 - **Package-check items are visible only to the teacher who started the check;** an administrator or a co-author
   cannot open them yet (there are no co-authors: a problem has one author, administrators manage every problem).
 - **A teacher cannot download hidden tests back from the editor;** the editor shows sizes and hashes. Keep the source
@@ -89,6 +89,36 @@ Updated at the end of every phase. Each entry: what is missing or weak, the effe
   Safari or Firefox (browser tests use Chromium only).
 - **Catalogue search is `ILIKE` over titles and slugs** with no index, limited to 1000 rows; enough for a university
   catalogue, not measured beyond the demo set.
+
+## Phase 6
+- **A group is copied into a contest when it is added.** Later changes to the group do not reach the contest; add the
+  group again (already present participants are skipped) or add people by e-mail.
+- **One jury per contest: its owner and the administrators.** No co-jurors, no separate "observer" role.
+- **The scoreboard API is session-only.** `/api/v1/contests/{id}/scoreboard` needs a signed-in browser session; API
+  tokens and the OpenAPI description are not done yet.
+- **A repin stays if the rejudge is cancelled.** Taking a newer problem version is applied when the rejudge starts
+  (the page warns about it); cancelling the rejudge does not move the contest back to the old version.
+- **Submissions that arrive while a rejudge runs** are judged on the current pinned version and are not part of the
+  batch; the preview covers only the submissions that were final when it started.
+- **Rejudge exists for contests only.** Practice submissions are not rejudged.
+- **A participant's own row updates by polling** (every 30 s on the contest page and the scoreboard) or by the
+  public event when the public board changes; it has no channel of its own.
+- **Unfreeze waits for the largest extra time.** With one participant on +60 minutes, the board stays frozen for
+  everyone until that participant has finished too.
+- **ADR-0007's 250 ms coalescing window is not implemented:** each change bumps the version and the next read rebuilds
+  the board. Not measured under load (phase 8).
+- **The contest lists show the phase without extra time.** `ContestController::phase()` uses the contest's own end;
+  a participant with extra minutes sees "finished" in the list while the contest page (which includes the extra time)
+  still lets them submit.
+- **Times are entered in the profile's time zone** (Asia/Almaty by default) with the browser's date input; the input's
+  display format follows the browser, not the interface language.
+- **The scoreboard property test does not generate unfreeze or extra-time events.** It covers submissions, results
+  in any order, duplicates, rejudges, freeze and extending the end; unfreeze and extra time are covered by feature
+  tests (`FreezeTest`, `ContestsTest`), and every contest change recomputes the board. It compares two
+  implementations with each other, so a rule error shared by both passes it; the rules themselves are checked by
+  unit tests with expected values (`ContestRulesTest`).
+- **Visual snapshots are screenshots, not pixel comparisons.** `contest.spec.ts` saves the key screens to
+  `e2e/results/screens/`; nothing fails on a visual change.
 
 ## Residual risks by design
 - Sandbox isolation shares the host kernel (ADR-0003, threat model residual risk 1).

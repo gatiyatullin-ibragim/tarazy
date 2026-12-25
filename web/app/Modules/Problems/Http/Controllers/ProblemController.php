@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Modules\Problems\Http\Controllers;
 
+use App\Modules\Problems\Contracts\ProblemCatalog;
 use App\Modules\Problems\Contracts\SolvedStatus;
 use App\Modules\Problems\Models\Problem;
-use App\Modules\Problems\Models\ProblemTest;
-use App\Support\ObjectStore;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 
-/** The student catalogue: published problems only. A draft or an unpublished problem is a 404 for everyone here. */
+/**
+ * The student catalogue: published, listed problems only. A draft, an unpublished problem or one kept for contests
+ * (listed = false) is a 404 for everyone here.
+ */
 final class ProblemController
 {
     public function index(Request $request, SolvedStatus $solved): Response
@@ -26,6 +27,7 @@ final class ProblemController
 
         $query = Problem::query()->join('problem_versions as v', 'v.id', '=', 'problems.published_version_id')
             ->orderBy('problems.difficulty')->orderBy('problems.id')
+            ->where('problems.listed', true)
             ->select(['problems.id', 'problems.slug', 'problems.topics', 'problems.difficulty', 'v.title', 'v.cpu_ms', 'v.memory_kib']);
         if ($q !== '') {
             $like = '%'.addcslashes(mb_substr($q, 0, 100), '%_\\').'%';
@@ -54,7 +56,7 @@ final class ProblemController
             default => true,
         })->values();
 
-        $topics = DB::table('problems')->whereNotNull('published_version_id')
+        $topics = DB::table('problems')->whereNotNull('published_version_id')->where('listed', true)
             ->selectRaw('DISTINCT unnest(topics) AS topic')->orderBy('topic')->pluck('topic');
 
         return Inertia::render('problems/index', [
@@ -74,16 +76,10 @@ final class ProblemController
         return is_numeric($v) ? (int) $v : 0;
     }
 
-    public function show(Problem $problem, ObjectStore $store): Response
+    public function show(Problem $problem, ProblemCatalog $catalog): Response
     {
-        $version = $problem->publishedVersion;
-        abort_if($version === null, 404);
-        $samples = $version->tests()->where('is_sample', true)->get()->map(fn (ProblemTest $t) => [
-            'ordinal' => $t->ordinal,
-            // Immutable by hash: cached forever. Only samples are ever shown; hidden tests never leave storage.
-            'input' => Cache::rememberForever("sample:{$t->input_sha256}", fn () => $store->get($t->input_sha256)),
-            'answer' => Cache::rememberForever("sample:{$t->answer_sha256}", fn () => $store->get($t->answer_sha256)),
-        ]);
+        abort_if($problem->published_version_id === null || ! $problem->listed, 404);
+        $statement = $catalog->statement($problem->published_version_id);
         $languages = [];
         foreach ((array) config('judge.languages') as $id => $name) {
             $languages[] = ['id' => (string) $id, 'name' => is_string($name) ? $name : (string) $id];
@@ -91,19 +87,13 @@ final class ProblemController
 
         return Inertia::render('problems/show', [
             'problem' => [
-                'slug' => $problem->slug,
-                'title' => $version->title,
-                'version' => $version->number,
-                // Sanitised on save (StatementRenderer); formulas are rendered in the browser.
-                'statement_html' => $version->statement_html,
-                'cpu_ms' => $version->cpu_ms,
-                'memory_kib' => $version->memory_kib,
-                'checker' => $version->checker,
+                ...array_diff_key($statement, ['samples' => true]),
                 'topics' => $problem->topics,
                 'difficulty' => $problem->difficulty,
             ],
-            'samples' => $samples,
+            'samples' => $statement['samples'],
             'languages' => $languages,
+            'submit_url' => "/problems/{$problem->slug}/submissions",
         ]);
     }
 }

@@ -73,6 +73,22 @@ erDiagram
 | `similarity_reports`, `similarity_pairs` | `score`, `matched_ranges jsonb`, `reviewed_by`, `decision` (human only) |
 | `audit_log` | `actor_id`, `action`, `subject_type`, `subject_id`, `diff jsonb`, `ip`, `at` |
 
+### As built in phase 6
+- `groups(public_id, name, owner_id)`, `group_members(group_id, user_id)`: no membership roles; a group is copied
+  into a contest's participants when it is added (a snapshot).
+- `problems.listed`: an unlisted problem is reachable only through contests.
+- `contests`: CHECKs for a schedule of at most 30 days, freeze inside `[start, end]`, unfreeze only after a freeze,
+  penalty 0–120. `contest_problems(label ^[A-Z][0-9]?$)` pins a version with a composite FK to
+  `problem_versions(id, problem_id)`; a trigger requires it to be published. `contest_participants.extra_minutes`
+  0–1440. `contest_announcements`, `contest_clarifications` (CHECKs keep the answer, its author and time together).
+- `submissions.contest_id`, `submissions.scoring` ∈ `verdict, points`, `submissions.score` 0–100; a contest
+  submission must be of kind `solution`. `submission_attempts.score`, `problem_version_id`, `rejudge_batch_id`.
+- `rejudge_batches`: `status` ∈ `running, applied, cancelled`, `scope jsonb` (problems, and after applying the replaced
+  results); a partial unique index allows one running batch per contest.
+- `scoreboard_cells(contest_id, participant_id, contest_problem_id)`: `facts jsonb` (submission public id → seconds
+  from start, pending or final, verdict, score), derived `jury jsonb` and `public jsonb`; FKs cascade from
+  participants and contest problems. `scoreboard_versions(contest_id, version)`. See ADR-0014.
+
 The heavy queries for the EXPLAIN report (section 8) are expected to be: scoreboard read, submission history
 per user with cursor, contest submission feed for the jury, rejudge preview, and the problem catalogue with the
 solved-status join. Phase 8 confirms or replaces this list with measurements.

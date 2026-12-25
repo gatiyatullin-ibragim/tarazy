@@ -3,10 +3,11 @@
 An online judge for university programming courses and contests: students submit code, an isolated Rust sandbox
 runs it against hidden tests, and the verdict arrives live.
 
-> **Status: phase 5 of 10.** Students pick one of twelve original problems (search, topics, difficulty, solved
+> **Status: phase 6 of 10.** Students pick one of twelve original problems (search, topics, difficulty, solved
 > status), submit C++ or Python and watch the verdict arrive live. Teachers write problems in the browser, with
 > formulas, tests, subtasks, their own checkers and author solutions, and publish only after a package check on the
-> real judges. `kill -9` of any pipeline service loses nothing (checked in CI). Contests arrive in phase 6. Start with [the plan](docs/PLAN.md) and
+> real judges. They run ICPC and IOI contests with a live scoreboard whose freeze never leaks, and rejudge with a
+> preview of whose verdicts and places change. `kill -9` of any pipeline service loses nothing (checked in CI). Start with [the plan](docs/PLAN.md) and
 > [the architecture overview](docs/architecture/overview.md). Русская версия: [README.ru.md](README.ru.md).
 
 ## What is interesting here

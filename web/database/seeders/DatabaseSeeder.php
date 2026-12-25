@@ -28,6 +28,9 @@ final class DatabaseSeeder extends Seeder
         }
         $accounts = [
             ['demo-student@example.test', 'Демо-студент 01', [Role::Student]],
+            // Two more participants for the demo contest (the e2e contest test signs all three in).
+            ['demo-student02@example.test', 'Демо-студент 02', [Role::Student]],
+            ['demo-student03@example.test', 'Демо-студент 03', [Role::Student]],
             ['demo-teacher@example.test', 'Демо-преподаватель', [Role::Student, Role::Teacher]],
             ['demo-admin@example.test', 'Демо-администратор', [Role::Student, Role::Admin]],
         ];
